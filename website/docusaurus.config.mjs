@@ -27,7 +27,6 @@ export default {
   title: 'SMC · ВКР',
   url: 'https://frizyyu.github.io',
   baseUrl,
-  trailingSlash: true,
   onBrokenLinks: 'throw',
   i18n: {defaultLocale: 'ru', locales: ['ru']},
   markdown: {
