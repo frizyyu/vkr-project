@@ -1,0 +1,37 @@
+@startuml
+skinparam defaultFontName SansSerif
+skinparam shadowing false
+hide footbox
+title Live — импорт, снимок и продолжение потока
+
+participant "Поставщик" as Source
+participant "Адаптер импорта" as Adapter
+database "БД и поток публикаций" as DB
+participant "REST / WSS" as API
+participant "Клиент" as UI
+
+Source -> Adapter : Свеча или версия события
+Adapter -> Adapter : UTC, идентичность, проверка формата
+alt Запись корректна и ещё не обработана
+  group Одна транзакция
+    Adapter -> DB : Записать ревизию и событие доставки
+    DB --> Adapter : Подтвердить транзакцию
+  end
+  DB -> DB : Атомарно опубликовать изменение\nи обновить доступное представление
+else Повтор или некорректная запись
+  Adapter -> Adapter : Пропустить повтор или зарегистрировать ошибку
+end
+
+UI -> API : Запросить Live по контексту
+API -> DB : Прочитать снимок с границей публикации
+DB --> API : Данные и курсор из одного представления
+API --> UI : Слои, статусы, stream_cursor
+UI -> API : Подписаться после stream_cursor
+alt Курсор допустим
+  API -> DB : Читать опубликованные события после курсора
+  API --> UI : Ревизии выбранного контекста и новый курсор
+else Курсор истёк
+  API --> UI : resync_required
+  UI -> API : Запросить новый снимок
+end
+@enduml
