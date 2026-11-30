@@ -1,0 +1,32 @@
+@startuml
+skinparam defaultFontName SansSerif
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #DCECF8
+  BorderColor #254A64
+}
+left to right direction
+title C4 — контейнеры платформы SMC
+
+actor "Трейдер / аналитик" as User
+rectangle "Платформа SMC" {
+  rectangle "Клиентское приложение\n[Контейнер: Angular SPA]\nГрафики, Replay, Layouts" as UI
+  rectangle "Серверное приложение\n[Контейнер: единый backend]\nИмпорт · REST/WSS · фоновые задачи\nАвторизация · проверка владельца" as API
+  database "Хранилище\n[Контейнер: PostgreSQL, кандидат]\nФакты, версии, поток, прогоны, Layouts" as DB
+}
+rectangle "Источники котировок\n[Внешняя система]" as Market #EEEEEE
+rectangle "Источники календаря\n[Внешняя система]" as Calendar #EEEEEE
+
+User --> UI : Работает в браузере
+UI --> API : HTTPS REST / WSS
+API --> DB : SQL, транзакции
+API --> Market : Свечи и обновления
+API --> Calendar : Расписание и публикации
+
+note bottom of API
+Адаптеры используют серверные ключи.
+Задачи бэктеста ограничены по параллелизму.
+Результаты SMC, сезонности и анализа текста
+передаются через интерфейсы модулей.
+end note
+@enduml
