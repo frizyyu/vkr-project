@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.webpackChunkvkr_documentation)?self.webpackChunkvkr_documentation:self.webpackChunkvkr_documentation=[]).push([[6445],{6445(e,r,a){a.d(r,{createInfoServices:()=>n.v});var n=a(4614);a(4954)}}]);
