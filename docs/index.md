@@ -1,8 +1,34 @@
+<section class="project-hero" markdown="1">
+
 # Документация ВКР
 
-Проект объединяет графики, разметку Smart Money Concepts, экономический календарь и историческое воспроизведение рыночных данных.
+Smart Money Concepts · рыночные данные, экономический календарь и историческое воспроизведение.
 
-- [Отчёты студентов](students/index.md)
-- [Шаблон ЛР 2](research/report.md)
-- [Шаблон ЛР 3](design/report.md)
-- [Порядок сдачи работ](https://github.com/frizyyu/vkr-project/blob/main/course/submission.md)
+[Открыть отчёты студентов](students/index.md)
+
+</section>
+
+<div class="project-cards" markdown="1">
+<section markdown="1">
+
+### Диаграммы
+
+[Mermaid и PlantUML](diagrams.md) с примерами из архитектуры проекта.
+
+</section>
+<section markdown="1">
+
+### Шаблоны отчётов
+
+- [ЛР 2 · обоснование](research/report.md)
+- [ЛР 3 · проектирование](design/report.md)
+
+</section>
+<section markdown="1">
+
+### Сдача работ
+
+[Порядок сдачи и проверки](https://github.com/frizyyu/vkr-project/blob/main/course/submission.md)
+
+</section>
+</div>

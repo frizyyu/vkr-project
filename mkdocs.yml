@@ -1,21 +1,35 @@
-site_name: Smart Money Concepts — документация ВКР
+site_name: SMC · ВКР
 site_description: Отчёты и проектные материалы команды
 docs_dir: !ENV [MKDOCS_DOCS_DIR, docs]
 repo_url: https://github.com/frizyyu/vkr-project
 theme:
-  name: material
-  language: ru
-  features:
-    - navigation.indexes
-    - navigation.top
-    - content.code.copy
+  name: shadcn
+  locale: ru
+  show_stargazers: false
+  hide_source_files: true
+extra_css:
+  - stylesheets/project.css
 plugins:
   - search:
       lang: [ru, en]
   - awesome-pages
+  - mermaid2:
+      version: 11.12.2
+      arguments:
+        securityLevel: strict
+        theme: neutral
 markdown_extensions:
   - tables
+  - md_in_html
+  - codehilite:
+      guess_lang: false
   - fenced_code
+  - plantuml_markdown:
+      plantuml_cmd: java -Djava.awt.headless=true -DPLANTUML_SECURITY_PROFILE=SANDBOX -jar .cache/plantuml.jar
+      base_dir: []
+      format: svg
+      image_maps: false
+      priority: 40
   - toc:
       permalink: true
 validation:
