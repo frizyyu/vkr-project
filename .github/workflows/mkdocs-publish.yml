@@ -66,10 +66,12 @@ jobs:
           git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           [[ "$(git rev-parse FETCH_HEAD)" == "$head" ]]
           tree=$(git merge-tree --write-tree HEAD "$head")
-          mkdir -p "$RUNNER_TEMP/pr-source"
-          git archive "$tree" docs | tar -xf - -C "$RUNNER_TEMP/pr-source"
-          [[ -z "$(find "$RUNNER_TEMP/pr-source/docs" -type l -print -quit)" ]]
-          echo "MKDOCS_DOCS_DIR=$RUNNER_TEMP/pr-source/docs" >> "$GITHUB_ENV"
+          # Shadcn searches for the Git history of pages inside the checkout.
+          pr_source="$GITHUB_WORKSPACE/.cache/pr-source"
+          mkdir -p "$pr_source"
+          git archive "$tree" docs | tar -xf - -C "$pr_source"
+          [[ -z "$(find "$pr_source/docs" -type l -print -quit)" ]]
+          echo "MKDOCS_DOCS_DIR=$pr_source/docs" >> "$GITHUB_ENV"
           echo 'operation=publish' >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v6

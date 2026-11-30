@@ -20,7 +20,6 @@ plugins:
         theme: neutral
 markdown_extensions:
   - tables
-  - md_in_html
   - codehilite:
       guess_lang: false
   - fenced_code

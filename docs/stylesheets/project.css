@@ -53,8 +53,9 @@ article .typography .project-hero h1 {
   border-radius: 0.85rem;
 }
 
-.typography .project-cards h3 {
+.typography .project-cards h2 {
   margin: 0 0 0.4rem;
+  font-size: 1.15rem;
 }
 
 .project-cards p,
