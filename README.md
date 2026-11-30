@@ -36,9 +36,15 @@
 
 ## Превью документации
 
-GitHub Actions собирает сайт для pull request в `main` и при обновлении веток `docs-mkdocs` и `preview-all-students`. Откройте [запуск MkDocs](https://github.com/frizyyu/vkr-project/actions/workflows/mkdocs.yml), скачайте `mkdocs-preview` из **Summary → Artifacts** и распакуйте архив. Запустите `py -m http.server 8000` из папки с `index.html`, затем откройте [127.0.0.1:8000](http://127.0.0.1:8000).
+После публикации [основной сайт](https://frizyyu.github.io/vkr-project/) показывает дерево `main`. Pull request из ветки этого репозитория обновляет только свою папку. Например, [превью PR №5](https://frizyyu.github.io/vkr-project/!5/) показывает документацию с изменениями PR №5. При закрытии PR его папка удаляется. Ссылку также можно открыть из Summary соответствующего запуска **Publish MkDocs**.
 
-Для публикации сайта владелец или maintainer выбирает **GitHub Actions** в [Settings → Pages](https://github.com/frizyyu/vkr-project/settings/pages). После этого сборки из `main` публикуются на [frizyyu.github.io/vkr-project](https://frizyyu.github.io/vkr-project/). Ссылка на публикацию также отображается в запуске Actions.
+Однократная настройка для владельца репозитория:
+
+1. Добавьте секрет `MKDOCS_PUBLISH_TOKEN` в **Settings → Secrets and variables → Actions**. Используйте fine-grained токен владельца для этого репозитория с разрешением **Contents: Read and write**. GitHub Pages запускает публикацию при пуше от пользователя.
+2. После слияния конфигурации в `main` запустите **Publish MkDocs** на `main` с пустым `pr_number`, чтобы создать ветку `gh-pages`.
+3. В [Settings → Pages](https://github.com/frizyyu/vkr-project/settings/pages) выберите **Deploy from a branch → gh-pages → / (root)**.
+
+Для уже открытого PR можно вручную запустить **Publish MkDocs** на `main` с нужным `pr_number`. С собственным доменом в Pages задайте переменную `MKDOCS_SITE_URL`, чтобы ссылки в Summary имели вид `https://docs.example.org/!5/`.
 
 ### Локальная сборка
 
