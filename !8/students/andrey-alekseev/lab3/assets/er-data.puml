@@ -1,0 +1,99 @@
+@startuml
+skinparam defaultFontName SansSerif
+skinparam shadowing false
+skinparam linetype ortho
+title ER — версии фактов, прогонов и рабочих пространств
+
+entity "Факт (Fact)" as Fact {
+  * fact_id : PK
+  --
+  * source_id
+  * source_key : UQ в пределах источника
+  * kind : candle / calendar
+  * event_time
+  asset_id / timeframe
+  release_id : FK для календаря
+  calendar_field : расписание, прогноз, факт, текст
+}
+entity "Календарный выпуск (Release)" as Release {
+  * release_id : PK
+  --
+  * source_event_id
+  * indicator / subtype
+  * country / currency
+  reference_period / meeting_id
+}
+entity "Версия факта (FactVersion)" as Version {
+  * version_id : PK
+  --
+  * fact_id : FK
+  * revision
+  * received_at
+  published_at
+  available_at
+  * time_evidence / precision
+  * payload
+}
+entity "Набор (DatasetVersion)" as Dataset {
+  * dataset_version_id : PK
+  --
+  * manifest : неизменяемые версии фактов
+  * coverage : интервалы и качество
+}
+entity "Результат (Artifact)" as Artifact {
+  * artifact_id : PK
+  --
+  * dataset_version_id : FK
+  run_id : FK
+  * effective_at / available_at
+  * algorithm_version
+  * kind / payload
+}
+entity "Вход результата (ArtifactInput)" as Input {
+  * artifact_id : PK, FK
+  * version_id : PK, FK
+}
+entity "Связь результатов (ArtifactDependency)" as Dependency {
+  * artifact_id : PK, FK
+  * input_artifact_id : PK, FK
+}
+entity "Прогон (BacktestRun)" as Run {
+  * run_id : PK
+  --
+  * owner_id : FK
+  * dataset_version_id : FK
+  * rule_version / params
+  * status
+  journal / metrics
+}
+entity "Пользователь (User)" as User {
+  * user_id : PK
+}
+entity "Layout" as Layout {
+  * layout_id : PK
+  --
+  * owner_id : FK
+  * revision
+  * state : контекст и настройки
+}
+entity "Рисунок (Drawing)" as Drawing {
+  * drawing_id : PK
+  --
+  * layout_id : FK
+  * coordinates / style
+}
+
+Release |o--o{ Fact
+Fact ||--o{ Version
+Dataset }o--o{ Version : состав набора
+Dataset ||--o{ Artifact
+Dataset ||--o{ Run
+Run |o--o{ Artifact
+Artifact ||--o{ Input
+Version ||--o{ Input
+Artifact ||--o{ Dependency : результат
+Artifact ||..o{ Dependency : вход
+User ||--o{ Run
+User ||--o{ Layout
+Layout ||--o{ Drawing
+@enduml
