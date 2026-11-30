@@ -1,8 +1,8 @@
-name: Publish MkDocs
+name: Publish documentation
 
 on:
   push:
-    branches: [main, 'docs-mkdocs*']
+    branches: [main, 'docs-*']
   pull_request_target:
     branches: [main]
     types: [opened, synchronize, reopened, closed]
@@ -25,7 +25,7 @@ jobs:
   build:
     if: >-
       (github.ref == 'refs/heads/main' ||
-       (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/docs-mkdocs'))) &&
+       (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/docs-'))) &&
       (github.event_name != 'pull_request_target' ||
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
@@ -66,20 +66,19 @@ jobs:
           git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           [[ "$(git rev-parse FETCH_HEAD)" == "$head" ]]
           tree=$(git merge-tree --write-tree HEAD "$head")
-          # Shadcn searches for the Git history of pages inside the checkout.
           pr_source="$GITHUB_WORKSPACE/.cache/pr-source"
           mkdir -p "$pr_source"
           git archive "$tree" docs | tar -xf - -C "$pr_source"
           [[ -z "$(find "$pr_source/docs" -type l -print -quit)" ]]
-          echo "MKDOCS_DOCS_DIR=$pr_source/docs" >> "$GITHUB_ENV"
+          echo "DOCS_SOURCE_DIR=$pr_source/docs" >> "$GITHUB_ENV"
           echo 'operation=publish' >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-node@v6
         if: steps.source.outputs.operation == 'publish'
         with:
-          python-version: '3.13'
-          cache: pip
-          cache-dependency-path: requirements-docs.txt
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
 
       - uses: actions/setup-java@v5
         if: steps.source.outputs.operation == 'publish'
@@ -87,18 +86,20 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Build MkDocs
+      - name: Build Docusaurus
         if: steps.source.outputs.operation == 'publish'
+        env:
+          PREFIX: ${{ steps.source.outputs.prefix }}
         run: |
-          python -m pip install -r requirements-docs.txt
+          npm --prefix website ci
           python .github/scripts/setup_plantuml.py
-          python -m mkdocs build --strict
+          DOCS_PR_NUMBER="${PREFIX#!}" npm --prefix website run build
 
       - uses: actions/upload-artifact@v7
         if: steps.source.outputs.operation == 'publish'
         with:
-          name: mkdocs-site
-          path: site/
+          name: documentation-site
+          path: website/build/
           if-no-files-found: error
           retention-days: 3
 
@@ -119,7 +120,7 @@ jobs:
       - uses: actions/download-artifact@v7
         if: needs.build.outputs.operation == 'publish'
         with:
-          name: mkdocs-site
+          name: documentation-site
           path: built-site
 
       - name: Publish on GitHub Pages
@@ -151,7 +152,7 @@ jobs:
 
           version="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           if [[ "$OPERATION" == publish ]]; then
-            printf '%s\n' "$version" > built-site/_mkdocs_build.txt
+            printf '%s\n' "$version" > built-site/_docs_build.txt
           fi
           gh auth setup-git
           python .github/scripts/publish_mkdocs.py \
@@ -171,7 +172,7 @@ jobs:
           site_url=$(jq -er '.html_url | select(startswith("https://") or startswith("http://"))' <<< "$pages")
           url="${site_url%/}${PREFIX:+/$PREFIX}/"
           for attempt in {1..60}; do
-            deployed=$(curl -fsSL --max-time 5 "${url}_mkdocs_build.txt?run=$version" 2>/dev/null || true)
+            deployed=$(curl -fsSL --max-time 5 "${url}_docs_build.txt?run=$version" 2>/dev/null || true)
             if [[ "$deployed" == "$version" ]]; then
               printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
               printf '[Открыть документацию](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"

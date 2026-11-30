@@ -36,30 +36,29 @@
 
 ## Превью документации
 
-После публикации [основной сайт](https://frizyyu.github.io/vkr-project/) показывает дерево `main`. Pull request из ветки этого репозитория обновляет только свою папку. Например, [превью PR №5](https://frizyyu.github.io/vkr-project/!5/) показывает документацию с изменениями PR №5. При закрытии PR его папка удаляется. Ссылку также можно открыть из Summary соответствующего запуска **Publish MkDocs**.
+Документацию собирает Docusaurus. [Основной сайт](https://frizyyu.github.io/vkr-project/) показывает материалы `main`. У каждого открытого PR из этого репозитория свой адрес `/!номер/` и ссылка на PR в верхней плашке. При закрытии PR его папка удаляется.
 
 Однократная настройка для владельца репозитория:
 
 1. В **Settings → Environments** создайте `mkdocs-publish`. В **Deployment branches and tags** разрешите только ветку `main`.
 2. Добавьте в это окружение секрет `MKDOCS_PUBLISH_TOKEN`. Значение — fine-grained токен владельца для этого репозитория. Для автоматического создания Pages нужны **Contents**, **Pages** и **Administration** с доступом **Read and write**.
-3. Влейте конфигурацию в `main`. **Publish MkDocs** автоматически создаст `gh-pages`, подключит его к GitHub Pages и дождётся появления сайта.
+3. Влейте конфигурацию в `main`. **Publish documentation** автоматически создаст `gh-pages`, подключит его к GitHub Pages и дождётся появления сайта.
 
-Для уже открытого PR можно вручную запустить **Publish MkDocs** на `main` с нужным `pr_number`. После публикации ссылка появится в Summary запуска и в окружении `mkdocs-publish`. Если в Pages настроен собственный домен, workflow определит адрес автоматически.
+Для уже открытого PR можно вручную запустить **Publish documentation** на `main` с нужным `pr_number`. После публикации ссылка появится в Summary запуска и в окружении `mkdocs-publish`.
 
 ### Локальная сборка
 
-Нужны Python 3.11+ и Java 21. Для некоторых типов диаграмм PlantUML также нужен Graphviz. Команды для PowerShell выполняются из корня репозитория.
+Нужны Node.js 24, Python 3.11+ и Java 21. Для некоторых типов диаграмм PlantUML также нужен Graphviz. Команды для PowerShell выполняются из корня репозитория.
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt
-.\.venv\Scripts\python.exe .github/scripts/setup_plantuml.py
-.\.venv\Scripts\python.exe -m mkdocs serve
+npm ci --prefix website
+py .github/scripts/setup_plantuml.py
+npm --prefix website run start
 ```
 
-Откройте [127.0.0.1:8000](http://127.0.0.1:8000). В меню **Отчёты студентов** видны материалы из текущей ветки. MkDocs обновляет превью при изменении файлов.
+Откройте [localhost:3000/vkr-project/](http://localhost:3000/vkr-project/). Команда `npm --prefix website run build` собирает сайт и проверяет ссылки.
 
-Добавляйте отчёты в `docs/students/<студент>/<лабораторная>/`. Для отображаемого имени студента укажите `title` в файле `.pages` его папки. Ссылки и изображения проверяются командой `mkdocs build --strict`. В Linux и macOS путь к Python окружения — `.venv/bin/python`.
+У студента есть папка `docs/students/<имя-фамилия>/`. В её `index.md` первая строка `# Имя Фамилия` задаёт заголовок, а `label` в `_category_.json` — имя в меню. Лабораторные размещаются в `lab2/report.md`, `lab3/report.md` и т. д. Сайт автоматически добавляет ссылки на них на страницу студента.
 
 Диаграммы добавляются блоками `mermaid` и `plantuml`. Mermaid рисует схему в браузере после загрузки библиотеки. PlantUML строит SVG при сборке на компьютере или в Actions. [Примеры в Markdown](docs/diagrams.md).
 

@@ -1,4 +1,4 @@
-"""Update one MkDocs deployment in the gh-pages branch."""
+"""Update one documentation deployment in the gh-pages branch."""
 
 import argparse
 import re
@@ -49,12 +49,12 @@ def publish(remote, site, prefix, operation):
         raise ValueError("The main site cannot be deleted")
     if operation == "publish":
         if not (site / "index.html").is_file():
-            raise ValueError("The MkDocs build is missing index.html")
+            raise ValueError("The documentation build is missing index.html")
         for path in site.iterdir():
             if path.name in RESERVED or PREVIEW_DIRECTORY.fullmatch(path.name):
                 raise ValueError(f"Reserved site path: {path.name}")
         if any(path.is_symlink() for path in site.rglob("*")):
-            raise ValueError("The MkDocs build contains symbolic links")
+            raise ValueError("The documentation build contains symbolic links")
 
     # Concurrent PR builds may race on the branch tip. Retry against the new
     # tip so every commit preserves other previews and uses a normal push.
@@ -80,7 +80,7 @@ def publish(remote, site, prefix, operation):
             git(
                 pages, "-c", "user.name=github-actions[bot]", "-c",
                 "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-                "commit", "-m", f"{operation.capitalize()} MkDocs {prefix or 'main'}",
+                "commit", "-m", f"{operation.capitalize()} documentation {prefix or 'main'}",
             )
             result = git(pages, "push", "origin", f"HEAD:{PAGES_REF}", check=False)
             if result.returncode == 0:
