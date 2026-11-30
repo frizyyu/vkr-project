@@ -1,0 +1,27 @@
+site_name: Smart Money Concepts — документация ВКР
+site_description: Отчёты и проектные материалы команды
+docs_dir: !ENV [MKDOCS_DOCS_DIR, docs]
+repo_url: https://github.com/frizyyu/vkr-project
+theme:
+  name: material
+  language: ru
+  features:
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+plugins:
+  - search:
+      lang: [ru, en]
+  - awesome-pages
+markdown_extensions:
+  - tables
+  - fenced_code
+  - toc:
+      permalink: true
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  links:
+    not_found: warn
+    anchors: warn

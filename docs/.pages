@@ -1,0 +1,6 @@
+nav:
+  - Главная: index.md
+  - Отчёты студентов: students
+  - Шаблон ЛР 2: research
+  - Шаблон ЛР 3: design
+  - ...

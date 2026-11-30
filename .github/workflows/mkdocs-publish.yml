@@ -1,0 +1,174 @@
+name: Publish MkDocs
+
+on:
+  push:
+    branches: [main, docs-mkdocs]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR для обновления превью. Пустое поле публикует main.'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: mkdocs-publish-${{ github.event.pull_request.number || inputs.pr_number || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: >-
+      (github.ref == 'refs/heads/main' ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/docs-mkdocs')) &&
+      (github.event_name != 'pull_request_target' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    outputs:
+      prefix: ${{ steps.source.outputs.prefix }}
+      operation: ${{ steps.source.outputs.operation }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select documentation tree
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PR_NUMBER" ]]; then
+            printf 'prefix=\noperation=publish\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          printf 'prefix=!%s\n' "$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+          pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --json state,baseRefName,isCrossRepository,headRefOid)
+          jq -e '.baseRefName == "main" and .isCrossRepository == false' <<< "$pr" >/dev/null
+          if [[ "$(jq -r '.state' <<< "$pr")" != OPEN ]]; then
+            echo 'operation=delete' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          head=$(jq -r '.headRefOid' <<< "$pr")
+          [[ "$head" =~ ^[a-f0-9]{40}$ ]]
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$head" ]]
+          tree=$(git merge-tree --write-tree HEAD "$head")
+          mkdir -p "$RUNNER_TEMP/pr-source"
+          git archive "$tree" docs | tar -xf - -C "$RUNNER_TEMP/pr-source"
+          [[ -z "$(find "$RUNNER_TEMP/pr-source/docs" -type l -print -quit)" ]]
+          echo "MKDOCS_DOCS_DIR=$RUNNER_TEMP/pr-source/docs" >> "$GITHUB_ENV"
+          echo 'operation=publish' >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v6
+        if: steps.source.outputs.operation == 'publish'
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+
+      - name: Build MkDocs
+        if: steps.source.outputs.operation == 'publish'
+        run: |
+          python -m pip install -r requirements-docs.txt
+          python -m mkdocs build --strict
+
+      - uses: actions/upload-artifact@v7
+        if: steps.source.outputs.operation == 'publish'
+        with:
+          name: mkdocs-site
+          path: site/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: mkdocs-publish
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v7
+        if: needs.build.outputs.operation == 'publish'
+        with:
+          name: mkdocs-site
+          path: built-site
+
+      - name: Publish on GitHub Pages
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.MKDOCS_PUBLISH_TOKEN }}
+          PREFIX: ${{ needs.build.outputs.prefix }}
+          OPERATION: ${{ needs.build.outputs.operation }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Set MKDOCS_PUBLISH_TOKEN in the mkdocs-publish environment."
+            exit 1
+          fi
+
+          pages_api="repos/$GITHUB_REPOSITORY/pages"
+          check_source() {
+            if ! jq -e '.build_type == "legacy" and .source.branch == "gh-pages" and .source.path == "/"' >/dev/null <<< "$1"; then
+              echo '::error::The existing GitHub Pages site uses a different publishing source.'
+              exit 1
+            fi
+          }
+
+          pages=''
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)" == true ]]; then
+            pages=$(gh api "$pages_api")
+            check_source "$pages"
+          fi
+
+          version="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ "$OPERATION" == publish ]]; then
+            printf '%s\n' "$version" > built-site/_mkdocs_build.txt
+          fi
+          gh auth setup-git
+          python .github/scripts/publish_mkdocs.py \
+            "https://github.com/$GITHUB_REPOSITORY.git" built-site "$PREFIX" "$OPERATION"
+
+          if [[ "$OPERATION" == delete ]]; then
+            exit 0
+          fi
+          if [[ -z "$pages" ]]; then
+            if ! pages=$(gh api --method POST "$pages_api" \
+              -f build_type=legacy -f 'source[branch]=gh-pages' -f 'source[path]=/'); then
+              pages=$(gh api "$pages_api")
+            fi
+            check_source "$pages"
+          fi
+
+          site_url=$(jq -er '.html_url | select(startswith("https://") or startswith("http://"))' <<< "$pages")
+          url="${site_url%/}${PREFIX:+/$PREFIX}/"
+          for attempt in {1..60}; do
+            deployed=$(curl -fsSL --max-time 5 "${url}_mkdocs_build.txt?run=$version" 2>/dev/null || true)
+            if [[ "$deployed" == "$version" ]]; then
+              printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+              printf '[Открыть документацию](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo '::error::GitHub Pages has not published this build yet. Check the Pages build in Actions.'
+          exit 1
