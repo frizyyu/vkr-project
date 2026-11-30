@@ -36,6 +36,12 @@
 
 ## Превью документации
 
+GitHub Actions собирает сайт для pull request в `main` и при обновлении веток `docs-mkdocs` и `preview-all-students`. Откройте [запуск MkDocs](https://github.com/frizyyu/vkr-project/actions/workflows/mkdocs.yml), скачайте `mkdocs-preview` из **Summary → Artifacts** и распакуйте архив. Запустите `py -m http.server 8000` из папки с `index.html`, затем откройте [127.0.0.1:8000](http://127.0.0.1:8000).
+
+Для публикации сайта владелец или maintainer выбирает **GitHub Actions** в [Settings → Pages](https://github.com/frizyyu/vkr-project/settings/pages). После этого сборки из `main` публикуются на [frizyyu.github.io/vkr-project](https://frizyyu.github.io/vkr-project/). Ссылка на публикацию также отображается в запуске Actions.
+
+### Локальная сборка
+
 Из корня репозитория в PowerShell:
 
 ```powershell
