@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+    <script>
+        const base_url = (new URL("../../../..", window.location)).href.replace(/\/+$/, ""); /* for search plugin notably */
+    </script>
+    <script integrity="sha384-m6cZ+Whl1ci89lidlu8DH4C+sZLNOYBvImtjUIhUK+iaNffXhqtbYgBVuuPfRsa0" src="../../../../js/dark.js"></script>
+
+
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+
+    
+    
+
+
+<title>Лабораторная работа № 3. Проектирование информационных систем</title>
+
+
+
+
+
+
+
+
+
+
+<!-- Open Graph (Facebook, LinkedIn) -->
+
+<meta property="og:title" content="Лабораторная работа № 3. Проектирование информационных систем">
+
+
+
+
+
+
+
+
+
+
+<!-- Twitter Card -->
+
+<meta name="twitter:title" content="Лабораторная работа № 3. Проектирование информационных систем">
+
+
+
+
+
+
+<!-- JSON-LD Structured Data -->
+
+
+
+    
+    <link href="../../../../img/favicon.ico" rel="icon" />
+
+    <link href="../../../../css/base.css" rel="stylesheet" />
+    <link href="../../../../css/geist.css" rel="stylesheet" />
+
+    
+    
+
+<link id="pygments-light" rel="stylesheet"
+    href="../../../../css/pygments/shadcn-light.css">
+<link id="pygments-dark" rel="stylesheet"
+    href="../../../../css/pygments/github-dark.css"
+    media="(prefers-color-scheme: dark)">
+
+
+    
+
+    <style>
+        :root {
+            --theme-accent: oklch(62.3% 0.214 259.815);
+        }
+    </style>
+    <link href="../../../../stylesheets/project.css" rel="stylesheet" />
+
+    
+
+    <script integrity="sha384-2hn3q9jeDV70Gb3DuyWPKgeRxkowIjEpcHeOXSvWCEq2uHJHvXiVer7rbM8HYzYz"
+        src="../../../../js/callbacks.js"></script>
+    <script defer="" integrity="sha384-ljmRPFWw/c4kKFaKY5DIe8bgppHI9VBBrg7WZa8UPd23U9dEFesxZ1Ng8Hzjq2WB"
+        src="../../../../js/toc.js"></script>
+
+    
+
+    
+
+    
+
+    
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("a.headerlink").forEach(function (link) {
+            link.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                // Build the full URL with the anchor fragment
+                const url = window.location.origin + window.location.pathname + this.getAttribute("href");
+
+                navigator.clipboard.writeText(url).then(function () {
+                    // Optional: brief visual feedback
+                });
+            });
+        });
+    });
+</script>
+    
+
+    
+    
+</head>
+
+<body
+    class="text-foreground group/body overscroll-none font-sans antialiased [--footer-height:calc(var(--spacing)*14)] [--header-height:calc(var(--spacing)*14)] lg:[--header-height:calc(var(--spacing)*16)] xl:[--footer-height:calc(var(--spacing)*24)] theme-default">
+    <div class="bg-background relative z-10 flex min-h-svh flex-col" id="inner-body">
+        <header class="bg-background sticky top-0 z-50 w-full" view-transition-name="header">
+    <div class="container-wrapper 3xl:fixed:px-0 px-6">
+        <div class="3xl:fixed:container flex h-(--header-height) items-center gap-2 **:data-[slot=separator]:!h-4">
+            <button id="burger-button" data-slot="popover-trigger" onclick="onMobileMenuButtonClick(event)" class="group"
+    
+    type="button" aria-haspopup="dialog" data-state="closed">
+    <div class="relative flex h-8 w-4 items-center justify-center">
+        <div class="relative size-4">
+            <!-- 16px x 16px -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="0" x2="16" y1="5" y2="5"
+                    class="group-data-[state=open]:translate-y-[2.25px] group-data-[state=open]:-translate-x-[2.25px] group-data-[state=open]:rotate-45 transition-all duration-300 origin-center" />
+                <line x1="0" x2="16" y1="11" y2="11"
+                    class="group-data-[state=open]:-translate-y-[2.25px] group-data-[state=open]:-translate-x-[2.25px] group-data-[state=open]:-rotate-45 transition-all duration-300 origin-center" />
+            </svg>
+        </div>
+
+        <span class="sr-only">Toggle Menu</span>
+    </div>
+    <span class="flex h-8 items-center text-lg leading-none font-medium">Menu</span>
+</button>
+            <a data-slot="button" class="button ghost gap-2 hidden lg:flex"
+    
+    href="../../../../">
+    <span class="flex flex-row justify-center items-center">
+        
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"
+    class="size-5">
+    <rect width="256" height="256" fill="none"></rect>
+    <line x1="208" y1="128" x2="128" y2="208" fill="none" stroke="currentColor" stroke-linecap="round"
+        stroke-linejoin="round" stroke-width="32"></line>
+    <line x1="192" y1="40" x2="40" y2="192" fill="none" stroke="currentColor" stroke-linecap="round"
+        stroke-linejoin="round" stroke-width="32"></line>
+</svg>
+
+
+    </span>
+
+    
+    <h1>SMC · ВКР</h1>
+    
+</a>
+            
+            <div class="ml-auto flex items-center gap-2 md:flex-1 md:justify-end">
+                <div class="hidden w-full flex-1 md:flex md:w-auto md:flex-none">
+                    <div class="hidden w-full flex-1 md:flex md:w-auto md:flex-none">
+    <button onclick="onSearchBarClick(event)" data-slot="dialog-trigger" data-variant="outline" data-size="default"
+    class="search secondary" type="button" aria-haspopup="dialog" aria-controls="search-dialog" data-state="closed">
+    <span class="hidden lg:inline-flex">Search documentation...</span>
+    <span class="inline-flex lg:hidden">Search...</span>
+</button>
+</div>
+<dialog id="search-dialog" onclick="onSearchDialogClick(event)"
+    class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background rounded-lg shadow-lg border overflow-hidden p-0">
+    <div class="w-lg gap-4">
+        <div class="flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground">
+            <div data-slot="command-input-wrapper" class="flex h-9 items-center gap-2 border-b px-3">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    class="lucide lucide-search size-4 shrink-0 opacity-50">
+    <circle cx="11" cy="11" r="8"></circle>
+    <path d="m21 21-4.3-4.3"></path>
+</svg>
+                <input data-slot="command-input"
+                    class="placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+                    placeholder="Search documentation..." cmdk-input="" autocomplete="off" autocorrect="off"
+                    spellcheck="false" aria-label="Search documentation" type="search" value=""
+                    oninput="onInputHandler(event)">
+            </div>
+        </div>
+        <div id="mkdocs-search-results">
+            <!-- search results go there -->
+        </div>
+    </div>
+</dialog>
+<script>
+    document.removeEventListener("keydown", searchShortcutHandler);
+    document.addEventListener("keydown", searchShortcutHandler);
+</script>
+                </div>
+                
+                
+                <div data-orientation="vertical" role="none" data-slot="separator"
+    class="bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px">
+</div>
+                <a href="https://github.com/frizyyu/vkr-project" class="button ghost">
+    <svg viewBox="0 0 438.549 438.549" class="h-4.5">
+    <path fill="currentColor"
+        d="M409.132 114.573c-19.608-33.596-46.205-60.194-79.798-79.8-33.598-19.607-70.277-29.408-110.063-29.408-39.781 0-76.472 9.804-110.063 29.408-33.596 19.605-60.192 46.204-79.8 79.8C9.803 148.168 0 184.854 0 224.63c0 47.78 13.94 90.745 41.827 128.906 27.884 38.164 63.906 64.572 108.063 79.227 5.14.954 8.945.283 11.419-1.996 2.475-2.282 3.711-5.14 3.711-8.562 0-.571-.049-5.708-.144-15.417a2549.81 2549.81 0 01-.144-25.406l-6.567 1.136c-4.187.767-9.469 1.092-15.846 1-6.374-.089-12.991-.757-19.842-1.999-6.854-1.231-13.229-4.086-19.13-8.559-5.898-4.473-10.085-10.328-12.56-17.556l-2.855-6.57c-1.903-4.374-4.899-9.233-8.992-14.559-4.093-5.331-8.232-8.945-12.419-10.848l-1.999-1.431c-1.332-.951-2.568-2.098-3.711-3.429-1.142-1.331-1.997-2.663-2.568-3.997-.572-1.335-.098-2.43 1.427-3.289 1.525-.859 4.281-1.276 8.28-1.276l5.708.853c3.807.763 8.516 3.042 14.133 6.851 5.614 3.806 10.229 8.754 13.846 14.842 4.38 7.806 9.657 13.754 15.846 17.847 6.184 4.093 12.419 6.136 18.699 6.136 6.28 0 11.704-.476 16.274-1.423 4.565-.952 8.848-2.383 12.847-4.285 1.713-12.758 6.377-22.559 13.988-29.41-10.848-1.14-20.601-2.857-29.264-5.14-8.658-2.286-17.605-5.996-26.835-11.14-9.235-5.137-16.896-11.516-22.985-19.126-6.09-7.614-11.088-17.61-14.987-29.979-3.901-12.374-5.852-26.648-5.852-42.826 0-23.035 7.52-42.637 22.557-58.817-7.044-17.318-6.379-36.732 1.997-58.24 5.52-1.715 13.706-.428 24.554 3.853 10.85 4.283 18.794 7.952 23.84 10.994 5.046 3.041 9.089 5.618 12.135 7.708 17.705-4.947 35.976-7.421 54.818-7.421s37.117 2.474 54.823 7.421l10.849-6.849c7.419-4.57 16.18-8.758 26.262-12.565 10.088-3.805 17.802-4.853 23.134-3.138 8.562 21.509 9.325 40.922 2.279 58.24 15.036 16.18 22.559 35.787 22.559 58.817 0 16.178-1.958 30.497-5.853 42.966-3.9 12.471-8.941 22.457-15.125 29.979-6.191 7.521-13.901 13.85-23.131 18.986-9.232 5.14-18.182 8.85-26.84 11.136-8.662 2.286-18.415 4.004-29.263 5.146 9.894 8.562 14.842 22.077 14.842 40.539v60.237c0 3.422 1.19 6.279 3.572 8.562 2.379 2.279 6.136 2.95 11.276 1.995 44.163-14.653 80.185-41.062 108.068-79.226 27.88-38.161 41.825-81.126 41.825-128.906-.01-39.771-9.818-76.454-29.414-110.049z">
+    </path>
+</svg>
+    
+</a>
+                
+
+
+                
+
+                
+                
+                
+                <div class="hidden 3xl:flex items-center gap-2">
+                    <div data-orientation="vertical" role="none" data-slot="separator"
+    class="bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px">
+</div>
+                    <button class="ghost icon" title="Toggle layout" onclick="toggleLayout(event)">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    class="lucide lucide-gallery-horizontal">
+    <path d="M2 3v18"></path>
+    <rect width="12" height="18" x="6" y="3" rx="2"></rect>
+    <path d="M22 3v18"></path>
+</svg>
+</button>
+                </div>
+                <div data-orientation="vertical" role="none" data-slot="separator"
+    class="bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px">
+</div>
+                <button class="ghost icon" onclick="onThemeSwitch(event)" title="Toggle theme">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    class="size-4.5">
+    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+    <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+    <path d="M12 3l0 18"></path>
+    <path d="M12 9l4.65 -4.65"></path>
+    <path d="M12 14.3l7.37 -7.37"></path>
+    <path d="M12 19.6l8.85 -8.85"></path>
+</svg>
+</button>
+            </div>
+        </div>
+    </div>
+</header>
+        <main class="flex flex-1 flex-col">
+            <div class="container-wrapper flex flex-1 flex-col px-2">
+                <div class="group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex w-full 3xl:fixed:container 3xl:fixed:px-3 min-h-min flex-1 items-start px-0 [--sidebar-width:220px] [--top-spacing:0] lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] lg:[--sidebar-width:240px] lg:[--top-spacing:calc(var(--spacing)*4)]"
+                    data-slot="sidebar-wrapper"
+                    style="--sidebar-width:calc(var(--spacing) * 72);--sidebar-width-icon:3rem;">
+                    <div class="w-(--sidebar-width) flex-col text-sidebar-foreground sticky top-[calc(var(--header-height)+0.6rem)] z-30 hidden max-h-[calc(100svh-10rem)] overscroll-none bg-transparent [--sidebar-menu-width:--spacing(56)] lg:flex"
+                        data-slot="sidebar">
+                        <div class="h-9"></div>
+                        <div
+                            class="absolute top-8 z-10 h-8 w-(--sidebar-menu-width) shrink-0 bg-gradient-to-b from-background via-background/80 to-background/50 blur-xs">
+                        </div>
+                        <div
+                            class="absolute top-12 right-2 bottom-0 hidden h-full w-px bg-gradient-to-b from-transparent via-border to-transparent lg:flex">
+                        </div>
+                        <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden mx-auto no-scrollbar w-(--sidebar-menu-width) overflow-x-hidden px-2"
+                            data-sidebar="content" data-slot="sidebar-content" view-transition-name="sidebar">
+                            
+                            
+
+
+
+
+
+
+
+
+
+
+
+<div data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2 pt-6">
+    <div data-slot="sidebar-group-content" data-sidebar="group-content" class="w-full text-sm">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+            
+            
+            
+            <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
+    <a data-slot="sidebar-menu-button" data-active="false" data-sidebar="menu-button"
+        data-size="default" href="../../../.."
+        class="peer/menu-button flex items-center gap-2 rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground relative h-[30px] w-fit overflow-visible border border-transparent text-[0.8rem] font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:z-0 after:rounded-md data-[active=true]:border-accent data-[active=true]:bg-accent 3xl:fixed:w-full 3xl:fixed:max-w-48">
+        
+        Главная
+        
+        
+        
+        
+    </a>
+</li>
+            
+            
+            
+            
+            <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
+    <a data-slot="sidebar-menu-button" data-active="false" data-sidebar="menu-button"
+        data-size="default" href="../../../../diagrams/"
+        class="peer/menu-button flex items-center gap-2 rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground relative h-[30px] w-fit overflow-visible border border-transparent text-[0.8rem] font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:z-0 after:rounded-md data-[active=true]:border-accent data-[active=true]:bg-accent 3xl:fixed:w-full 3xl:fixed:max-w-48">
+        
+        Диаграммы
+        
+        
+        
+        
+    </a>
+</li>
+            
+            
+        </ul>
+    </div>
+</div>
+
+
+
+
+<div data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2">
+    <div data-slot="sidebar-group-label" data-sidebar="group-label"
+        class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 font-medium text-muted-foreground">
+        Отчёты студентов</div>
+    <div data-slot="sidebar-group-content" data-sidebar="group-content" class="w-full text-sm">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+            
+            
+            <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
+    <a data-slot="sidebar-menu-button" data-active="false" data-sidebar="menu-button"
+        data-size="default" href="../../../"
+        class="peer/menu-button flex items-center gap-2 rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground relative h-[30px] w-fit overflow-visible border border-transparent text-[0.8rem] font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:z-0 after:rounded-md data-[active=true]:border-accent data-[active=true]:bg-accent 3xl:fixed:w-full 3xl:fixed:max-w-48">
+        
+        Все отчёты
+        
+        
+        
+        
+    </a>
+</li>
+            
+            
+            
+            <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
+    
+    <button data-slot="collapsible-trigger" data-sidebar="menu-button" data-size="default" data-active="false"
+        class="peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 [&amp;&gt;span:last-child]:truncate hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-[0.8rem] font-medium"
+        type="button" aria-expanded="true"
+        data-state="open"
+        onclick="this.setAttribute('data-state', this.getAttribute('data-state') === 'closed' ? 'open' : 'closed')">
+        
+        Юрий Михайлов
+        
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="lucide lucide-chevron-right ml-auto transition-[stroke,rotate] duration-200 group-data-[state=open]/menu-button:rotate-90 group-data-[state=closed]/menu-button:stroke-muted-foreground">
+            <path d="m9 18 6-6-6-6"></path>
+        </svg>
+    </button>
+    <div data-state="open" data-slot="collapsible-content"
+        class="grid grid-rows-[0fr] transition-[grid-template-rows] peer-data-[state=open]/menu-button:grid-rows-[1fr] py-0.5">
+        <ul data-slot="sidebar-menu-sub" data-sidebar="menu-sub"
+            class="overflow-hidden ml-3.5 flex flex-col gap-0.5 border-l border-sidebar-border pl-2.5">
+
+            
+            
+            <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
+    <a data-slot="sidebar-menu-button" data-active="false" data-sidebar="menu-button"
+        data-size="default" href="../../lab2/report/"
+        class="peer/menu-button flex items-center gap-2 rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground relative h-[30px] w-fit overflow-visible border border-transparent text-[0.8rem] font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:z-0 after:rounded-md data-[active=true]:border-accent data-[active=true]:bg-accent 3xl:fixed:w-full 3xl:fixed:max-w-48">
+        
+        ЛР 2 — обоснование актуальности ВКР
+        
+        
+        
+        
+    </a>
+</li>
+            
+            
+            
+            <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
+    <a data-slot="sidebar-menu-button" data-active="true" data-sidebar="menu-button"
+        data-size="default" href="./"
+        class="peer/menu-button flex items-center gap-2 rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground relative h-[30px] w-fit overflow-visible border border-transparent text-[0.8rem] font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:z-0 after:rounded-md data-[active=true]:border-accent data-[active=true]:bg-accent 3xl:fixed:w-full 3xl:fixed:max-w-48">
+        
+        Лабораторная работа № 3. Проектирование информационных систем
+        
+        
+        
+        
+    </a>
+</li>
+            
+            
+        </ul>
+    </div>
+</li>
+            
+            
+        </ul>
+    </div>
+</div>
+
+
+
+<div data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2">
+    <div data-slot="sidebar-group-label" data-sidebar="group-label"
+        class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 font-medium text-muted-foreground">
+        Шаблон ЛР 2</div>
+    <div data-slot="sidebar-group-content" data-sidebar="group-content" class="w-full text-sm">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+            
+            
+            <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
+    <a data-slot="sidebar-menu-button" data-active="false" data-sidebar="menu-button"
+        data-size="default" href="../../../../research/report/"
+        class="peer/menu-button flex items-center gap-2 rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground relative h-[30px] w-fit overflow-visible border border-transparent text-[0.8rem] font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:z-0 after:rounded-md data-[active=true]:border-accent data-[active=true]:bg-accent 3xl:fixed:w-full 3xl:fixed:max-w-48">
+        
+        ЛР 2 — обоснование актуальности ВКР
+        
+        
+        
+        
+    </a>
+</li>
+            
+            
+        </ul>
+    </div>
+</div>
+
+
+
+<div data-slot="sidebar-group" data-sidebar="group" class="relative flex w-full min-w-0 flex-col p-2">
+    <div data-slot="sidebar-group-label" data-sidebar="group-label"
+        class="flex h-8 shrink-0 items-center rounded-md px-2 text-xs ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0 group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 font-medium text-muted-foreground">
+        Шаблон ЛР 3</div>
+    <div data-slot="sidebar-group-content" data-sidebar="group-content" class="w-full text-sm">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-0.5">
+            
+            
+            <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="group/menu-item relative">
+    <a data-slot="sidebar-menu-button" data-active="false" data-sidebar="menu-button"
+        data-size="default" href="../../../../design/report/"
+        class="peer/menu-button flex items-center gap-2 rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground relative h-[30px] w-fit overflow-visible border border-transparent text-[0.8rem] font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:z-0 after:rounded-md data-[active=true]:border-accent data-[active=true]:bg-accent 3xl:fixed:w-full 3xl:fixed:max-w-48">
+        
+        ЛР 3 — проектирование
+        
+        
+        
+        
+    </a>
+</li>
+            
+            
+        </ul>
+    </div>
+</div>
+
+
+
+
+
+<div
+    class="sticky -bottom-1 z-10 h-16 shrink-0 bg-gradient-to-t from-background via-background/80 to-background/50 blur-xs">
+</div>
+                            
+                        </div>
+                    </div>
+                    <div class="h-full w-full">
+                        <div class="flex items-stretch text-[1.05rem] sm:text-[15px] xl:w-full" data-slot="docs">
+                            <div class="flex min-w-0 flex-1 flex-col">
+                                <div class="h-(--top-spacing) shrink-0"></div>
+                                
+                                
+                                <article class="w-full" view-transition-name="page">
+  <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2">
+      <div id="page-header" class="flex items-start justify-between">
+        <h1 class="scroll-m-20 text-4xl font-semibold tracking-tight sm:text-3xl xl:text-4xl">
+          Лабораторная работа № 3. Проектирование информационных систем
+        </h1>
+        <div class="flex items-start gap-2">
+          
+          
+          <a id="previous-button" class="button secondary icon sm" href="../../lab2/report/">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    class="tabler-icon tabler-icon-arrow-left">
+    <path d="M5 12l14 0"></path>
+    <path d="M5 12l6 6"></path>
+    <path d="M5 12l6 -6"></path>
+</svg>
+    <span class="sr-only">Previous</span>
+</a>
+          
+          
+          <a id="next-button" class="button secondary icon sm" href="../../../../diagrams/">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    class="tabler-icon tabler-icon-arrow-right">
+    <path d="M5 12l14 0"></path>
+    <path d="M13 18l6 -6"></path>
+    <path d="M13 6l6 6"></path>
+</svg>
+    <span class="sr-only">Next</span>
+</a>
+          
+        </div>
+      </div>
+      
+    </div>
+    <div class="flex justify-end items-center">
+      
+
+      
+    </div>
+  </div>
+  <div class="typography w-full flex-1 *:data-[slot=alert]:first:mt-0">
+    <h1 id="no-3"><strong>Лабораторная работа № 3. Проектирование информационных систем</strong><a class="headerlink" href="#no-3" title="Permanent link">&para;</a></h1>
+<p><strong>Тема ВКР:</strong> «Разработка модели машинного обучения для анализа торговых паттернов с учетом новостного фона».</p>
+<p><strong>Автор:</strong> Михайлов Юрий.</p>
+<h2 id="1"><strong>1. Введение</strong><a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>Целью данной лабораторной работы является проектирование программного модуля машинного обучения, предназначенного для анализа торговых паттернов с учетом структуры рынка, технических маркеров и новостного фона. Модуль рассматривается как самостоятельная логическая подсистема в составе более крупного программного проекта. Он получает входные данные от внешних источников и смежных компонентов, выполняет их проверку и подготовку, использует обученную модель для формирования прогнозов и передает результаты другим компонентам системы.</p>
+<p>Основная задача проектируемого модуля заключается в преобразовании разнородных рыночных данных в стандартизированный набор признаков, пригодный для обработки алгоритмом машинного обучения. На основании этих признаков модель должна оценивать вероятности трех возможных сценариев: LONG, SHORT и NO SIGNAL.</p>
+<p>В рамках проектирования особое внимание уделяется не только формированию прогнозов, но и возможности анализа работы модели. Для этого предусматриваются механизмы оценки важности признаков, интерпретации отдельных предсказаний, проверки качества на отложенных исторических данных и имитации бэктестирования. Такой подход позволяет рассматривать модель не как полностью непрозрачный инструмент, а как исследуемую систему, результаты которой можно анализировать и проверять.</p>
+<p>Проектируемый модуль не предназначен для самостоятельного исполнения торговых операций и не гарантирует получение прибыли. </p>
+<h3 id="11"><strong>1.1. Границы проектирования и вклад автора</strong><a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p>В рамках командного проекта разрабатывается программная система для анализа финансовых рынков с использованием концепции Smart Money Concept (SMC), сезонных закономерностей, экономических новостей и алгоритмических сигналов.</p>
+<p>Моя часть работы сосредоточена на модуле машинного обучения. Она отвечает за следующие функции:</p>
+<ul>
+<li>прием входных данных в согласованных форматах;</li>
+<li>проверку структуры, типов и корректности полученных данных;</li>
+<li>обработку и преобразование исходных данных в признаки модели;</li>
+<li>формирование обучающих выборок и целевых меток;</li>
+<li>обучение и обновление модели машинного обучения;</li>
+<li>получение вероятностных прогнозов;</li>
+<li>интерпретацию результатов и оценку вклада отдельных признаков;</li>
+<li>проверку качества модели на исторических данных.</li>
+</ul>
+<h3 id="12"><strong>1.2. Описание предметной области</strong><a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<p>Финансовые рынки характеризуются высокой изменчивостью, наличием шума и зависимостью ценовой динамики от множества факторов. Для анализа торговых ситуаций могут использоваться исторические ценовые данные, технические паттерны, зоны ликвидности, структура рынка, экономические события и сезонные закономерности.</p>
+<p>В рамках рассматриваемого проекта особое внимание уделяется следующим группам данных:</p>
+<ol>
+<li><strong>Рыночные данные.</strong> Исторические значения Open, High, Low, Close и Volume (OHLCV) для торговых инструментов XAUUSD, EURUSD и GBPUSD.</li>
+<li><strong>SMC-маркеры.</strong> Подготовленные другими компонентами системы сведения о ликвидности, Fair Value Gap (FVG), Order Blocks, Break of Structure (BOS), Change of Character (CHoCH) и других элементах структуры рынка.</li>
+<li><strong>Новостные данные.</strong> Сведения об экономических событиях, включая время публикации, валюту, важность события, название, прогнозируемое, предыдущее и фактическое значения.</li>
+<li><strong>Сезонные признаки.</strong> Исторические закономерности, сгруппированные по торговому инструменту и календарным характеристикам.</li>
+</ol>
+<p>Перечисленные группы данных отличаются по структуре, типам значений и временной природе. Например, OHLCV представляет собой временной ряд, SMC-маркеры описывают события или состояния структуры рынка, а экономические новости имеют конкретное время публикации и набор числовых и категориальных атрибутов.</p>
+<p>Для совместной обработки таких данных требуется предварительное преобразование. В частности, необходимо привести значения к согласованным форматам, проверить временные метки, обработать пропуски и некорректные записи, а также сформировать единый набор признаков.</p>
+<p>В качестве основного алгоритма машинного обучения предполагается использовать <strong>XGBoost</strong> — метод градиентного бустинга над деревьями решений. Он рассматривается как подходящий вариант для задачи классификации на основе структурированных признаков различных типов. Окончательная конфигурация модели и ее параметры могут быть скорректированы в процессе разработки.</p>
+<h3 id="13"><strong>1.3. Функциональные требования</strong><a class="headerlink" href="#13" title="Permanent link">&para;</a></h3>
+<p>Функциональные требования определяют действия, которые должен выполнять проектируемый ML-модуль.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Функциональное требование</th>
+<th>Критерий проверки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>Модуль должен принимать рыночные данные OHLCV для поддерживаемых торговых инструментов в согласованном формате.</td>
+<td>При передаче корректного набора данных модуль распознает инструмент, временные метки и значения OHLCV.</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>Модуль должен принимать подготовленные SMC-маркеры от внешних компонентов системы.</td>
+<td>Поддерживаются предусмотренные типы маркеров, включая ликвидность, FVG, Order Blocks, BOS и CHoCH.</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>Модуль должен принимать новостные и экономические данные, содержащие временные и содержательные характеристики событий.</td>
+<td>Для события доступны предусмотренные поля: время, валюта, важность, название, прогноз, предыдущее и фактическое значения, если они уже опубликованы.</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Модуль должен выполнять валидацию входных данных перед их дальнейшей обработкой.</td>
+<td>Некорректные типы, отсутствующие обязательные поля, недопустимые значения и нарушения формата выявляются и фиксируются.</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>Модуль должен выполнять временную синхронизацию данных различных источников.</td>
+<td>При формировании признаков учитывается время доступности каждого значения; данные из будущего не попадают в текущий набор признаков.</td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>Модуль должен преобразовывать исходные данные в стандартизированный набор признаков.</td>
+<td>Числовые признаки приводятся к необходимому представлению, категориальные значения кодируются, а результат соответствует формату входа модели.</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>Модуль должен формировать целевые метки для обучения модели на основании последующей динамики цены.</td>
+<td>Для исторических наблюдений рассчитываются классы LONG, SHORT и NO SIGNAL в соответствии с выбранными параметрами метода Triple Barrier.</td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>Модуль должен обеспечивать offline-обучение модели XGBoost на подготовленных исторических данных.</td>
+<td>На основании обучающей выборки формируется обученная версия модели с сохранением параметров и сведений об использованных данных.</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>Модуль должен поддерживать повторное обучение модели на обновленных исторических данных.</td>
+<td>При запуске нового цикла обучения создается новая версия модели, а результаты предыдущей версии сохраняются для сравнения.</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>Модуль должен формировать вероятностный прогноз по трем классам: LONG, SHORT и NO SIGNAL.</td>
+<td>Для входного набора признаков возвращаются вероятности всех трех классов, сумма которых после корректной нормировки составляет 1.</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>Модуль должен предоставлять информацию о важности признаков модели.</td>
+<td>По результатам обучения можно получить оценку вклада признаков в работу модели.</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>Модуль должен обеспечивать интерпретацию отдельных прогнозов.</td>
+<td>Для выбранного предсказания можно получить сведения о признаках, повлиявших на результат, например с использованием SHAP.</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>Модуль должен оценивать качество модели на отложенных исторических данных.</td>
+<td>Рассчитываются метрики классификации и формируется отчет о результатах проверки.</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>Модуль должен передавать прогнозы и результаты анализа внешним компонентам системы в стандартизированном формате.</td>
+<td>В выходных данных присутствуют идентификатор инструмента, временная метка, вероятности классов и предусмотренные сведения о версии модели.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="14"><strong>1.4. Нефункциональные требования</strong><a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
+<p>Нефункциональные требования описывают ограничения и качественные характеристики проектируемого ML-модуля.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Нефункциональное требование</th>
+<th>Критерий проверки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-01</td>
+<td>Модуль должен предотвращать утечку будущей информации (look-ahead bias).</td>
+<td>При формировании признаков и тестовых выборок не используются значения, которые не были доступны на момент соответствующего наблюдения.</td>
+</tr>
+<tr>
+<td>NFR-02</td>
+<td>Процесс обучения и оценки модели должен быть воспроизводимым.</td>
+<td>При использовании одинаковых данных, параметров и настроек случайности результаты эксперимента должны быть воспроизводимыми в пределах особенностей используемой программной среды.</td>
+</tr>
+<tr>
+<td>NFR-03</td>
+<td>Модуль должен быть устойчив к неполным и некорректным входным данным.</td>
+<td>Некорректные записи выявляются на этапе валидации и не приводят к незаметному искажению результатов модели.</td>
+</tr>
+<tr>
+<td>NFR-04</td>
+<td>Форматы взаимодействия с внешними компонентами должны быть стандартизированы.</td>
+<td>Входные и выходные структуры данных документированы.</td>
+</tr>
+<tr>
+<td>NFR-05</td>
+<td>Архитектура модуля должна допускать изменение состава признаков и параметров модели.</td>
+<td>Добавление нового типа признака или изменение конфигурации модели не требует полной переработки остальных логических компонентов.</td>
+</tr>
+<tr>
+<td>NFR-06</td>
+<td>Результаты работы модели должны быть интерпретируемыми.</td>
+<td>Для прогноза и эксперимента доступны версия модели, использованные признаки и предусмотренные сведения об объяснении результата.</td>
+</tr>
+<tr>
+<td>NFR-07</td>
+<td>Модуль должен обеспечивать корректное разделение обучающих и тестовых данных во времени.</td>
+<td>Тестовый интервал расположен позже обучающего; при необходимости учитывается временной интервал, связанный с формированием целевых меток.</td>
+</tr>
+<tr>
+<td>NFR-08</td>
+<td>Модуль должен обеспечивать приемлемую производительность обработки данных.</td>
+<td>Время валидации, подготовки признаков и формирования прогноза измеряется на согласованном объеме данных и фиксируется в результатах тестирования.</td>
+</tr>
+<tr>
+<td>NFR-09</td>
+<td>Должна быть предусмотрена возможность сравнения версий модели.</td>
+<td>Результаты обучения и оценки разных версий сохраняются раздельно и могут быть сопоставлены по одинаковым метрикам и тестовым периодам.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2"><strong>2. Обзор нотаций и видов диаграмм проектирования</strong><a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Нотация или вид</th>
+<th>Что описывает</th>
+<th>Сильные стороны</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BPMN</td>
+<td>События, задачи и взаимодействие участников процесса.</td>
+<td>Подробное описание бизнес-процессов и обмена сообщениями.</td>
+</tr>
+<tr>
+<td>IDEF0</td>
+<td>Функции, входы/выходы, управление и механизмы.</td>
+<td>Функциональная декомпозиция и ответственность.</td>
+</tr>
+<tr>
+<td>IDEF3</td>
+<td>Сценарии процесса и изменения состояний.</td>
+<td>Порядок действий и альтернативные пути.</td>
+</tr>
+<tr>
+<td>ER</td>
+<td>Сущности, ключи, атрибуты и кратности.</td>
+<td>Целостность данных и основание модели хранения.</td>
+</tr>
+<tr>
+<td>DFD</td>
+<td>Потоки, процессы, хранилища и внешние сущности.</td>
+<td>Источники и преобразования информации.</td>
+</tr>
+<tr>
+<td>UML Use Case</td>
+<td>Акторы, границы и цели пользователя.</td>
+<td>Отделение возможностей от реализации.</td>
+</tr>
+<tr>
+<td>UML Activity</td>
+<td>Действия, условия, потоки управления.</td>
+<td>AS-IS/TO-BE и альтернативные сценарии.</td>
+</tr>
+<tr>
+<td>UML Sequence</td>
+<td>Сообщения участников во времени.</td>
+<td>Асинхронность, ошибки, порядок ответов.</td>
+</tr>
+<tr>
+<td>UML Component</td>
+<td>Компоненты и зависимости.</td>
+<td>Границы модулей и точек интеграции.</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>Контекст, контейнеры, компоненты, код.</td>
+<td>Обязанности приложений/хранилищ и технологии связей.</td>
+</tr>
+<tr>
+<td>ArchiMate</td>
+<td>Бизнес-, прикладные и технологические слои.</td>
+<td>Связь организационных целей с инфраструктурой.</td>
+</tr>
+<tr>
+<td>DMN</td>
+<td>Решения, зависимости и таблицы правил.</td>
+<td>Проверяемые правила без смешения с процессом.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-ml-"><strong>3. Выбор нотаций для проектирования ML-модуля</strong><a class="headerlink" href="#3-ml-" title="Permanent link">&para;</a></h2>
+<p>Для дальнейшего проектирования выбраны три основных вида моделирования: <strong>DFD, ER и UML</strong>. Они дополняют друг друга и позволяют описать наиболее важные стороны проектируемой подсистемы: потоки данных, логическую структуру информации и поведение программных компонентов.</p>
+<h3 id="31-dfd"><strong>3.1. DFD — моделирование потоков данных</strong><a class="headerlink" href="#31-dfd" title="Permanent link">&para;</a></h3>
+<p>DFD выбрана для описания поступления, обработки и передачи информации внутри ML-модуля.</p>
+<p>Основные внешние источники данных:</p>
+<ul>
+<li>компонент получения рыночных данных OHLCV;</li>
+<li>компонент формирования SMC-маркеров;</li>
+<li>компонент получения новостных событий;</li>
+<li>компонент формирования сезонных признаков.</li>
+</ul>
+<p>Внутри ML-модуля данные проходят несколько этапов обработки: валидацию, временную синхронизацию, подготовку признаков и передачу в модель машинного обучения.</p>
+<p>Отдельно выделяются процессы offline-обучения и получения прогнозов. Они используют подготовленные данные, но имеют разные сценарии выполнения. Обучение формирует новую версию модели, а прогнозирование использует уже обученную версию.</p>
+<p>Выбор DFD обоснован тем, что основная задача модуля связана с обработкой разнородной информации. Диаграмма позволяет явно показать границы ответственности ML-подсистемы и определить, какие данные она получает от других компонентов, а какие результаты передает обратно.</p>
+<p>DFD связана с функциональными требованиями FR-01–FR-06, FR-08–FR-10 и FR-14, а также с нефункциональными требованиями NFR-01, NFR-03 и NFR-04.</p>
+<h3 id="32-er"><strong>3.2. ER — концептуальное моделирование данных</strong><a class="headerlink" href="#32-er" title="Permanent link">&para;</a></h3>
+<p>ER-диаграмма выбрана для определения основных логических сущностей ML-модуля и связей между ними.</p>
+<p>В рамках проектирования выделяются следующие сущности:</p>
+<ul>
+<li><strong>Dataset</strong> — набор данных, используемый для обучения или оценки модели;</li>
+<li><strong>Feature</strong> — описание признака, включенного в набор данных;</li>
+<li><strong>ModelVersion</strong> — версия обученной модели и ее параметры;</li>
+<li><strong>Experiment</strong> — эксперимент, в рамках которого выполняется обучение или оценка;</li>
+<li><strong>Prediction</strong> — результат классификации конкретного наблюдения;</li>
+<li><strong>EvaluationMetric</strong> — рассчитанные показатели качества модели;</li>
+<li><strong>FeatureExplanation</strong> — сведения об интерпретации прогноза или важности признаков.</li>
+</ul>
+<p>Модель не определяет конкретную СУБД и физический способ хранения. Ее задача — показать логические объекты и отношения между ними.</p>
+<p>Выбор ER обоснован необходимостью сохранять историю обучения, версии моделей и результаты экспериментов. Это позволит сравнивать модели между собой и анализировать причины изменения качества.</p>
+<p>ER-модель связана с FR-07–FR-09 и FR-11–FR-14, а также с NFR-02, NFR-06, NFR-07 и NFR-09.</p>
+<h3 id="33-uml"><strong>3.3. UML — моделирование поведения и взаимодействия компонентов</strong><a class="headerlink" href="#33-uml" title="Permanent link">&para;</a></h3>
+<p>UML выбрана для описания поведения ML-модуля и взаимодействия его внутренних компонентов.</p>
+<p>В рамках работы используются следующие виды диаграмм:</p>
+<ol>
+<li><strong>Use Case Diagram</strong> — определяет внешних участников и доступные им функции ML-модуля.</li>
+<li><strong>Activity Diagram</strong> — описывает последовательность обработки данных, а также сравнение существующего и проектируемого процесса.</li>
+<li><strong>Sequence Diagram</strong> — показывает порядок передачи данных между компонентами при формировании прогноза.</li>
+<li><strong>Component Diagram</strong> — отражает внутреннее разделение ML-модуля на логические компоненты.</li>
+</ol>
+<p>Выбор UML обусловлен тем, что модуль содержит несколько самостоятельных этапов обработки. Для корректного проектирования важно определить не только состав этих этапов, но и последовательность их выполнения, условия переходов и способы взаимодействия между компонентами.</p>
+<p>UML-модели связаны с функциональными требованиями FR-04–FR-14 и нефункциональными требованиями NFR-01–NFR-08.</p>
+<h2 id="4"><strong>4. Проектирование</strong><a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41-uml"><strong>4.1. Диаграмма вариантов использования UML</strong><a class="headerlink" href="#41-uml" title="Permanent link">&para;</a></h3>
+<p>Основными внешними участниками проектируемого модуля являются:</p>
+<ul>
+<li><strong>Внешний источник данных</strong> — передает рыночные данные, SMC-маркеры, новостные события и сезонные признаки.</li>
+<li><strong>Оператор обучения</strong> — запускает обучение и оценку модели, задает параметры эксперимента и анализирует результаты.</li>
+<li><strong>Внешний потребитель прогнозов</strong> — получает сформированные вероятности классов и сведения о модели.</li>
+</ul>
+<p>Диаграмма отражает функциональные возможности модуля, не раскрывая внутреннюю реализацию отдельных операций.</p>
+<p><img alt="img.png" src="../images/img_0.png" /></p>
+<h3 id="42-dfd"><strong>4.2. DFD — диаграмма потоков данных</strong><a class="headerlink" href="#42-dfd" title="Permanent link">&para;</a></h3>
+<p>Диаграмма потоков данных отражает движение информации от внешних источников через процессы ML-модуля к результатам прогнозирования и оценки.</p>
+<p>На вход поступают четыре основные группы данных: OHLCV, SMC-маркеры, экономические события и сезонные признаки. После приема они проходят валидацию. Если данные не соответствуют ожидаемой структуре, они не должны незаметно попадать в модель: сведения об ошибках фиксируются, а некорректные записи исключаются из дальнейшей обработки либо направляются на отдельную обработку.</p>
+<p>После проверки выполняется подготовка признаков. Для обучения дополнительно формируются целевые метки на основе будущей динамики цены, причем сами будущие значения используются только при построении исторической целевой переменной, но не включаются в признаки на момент прогноза.</p>
+<p>Результат подготовки может использоваться двумя основными процессами:</p>
+<ul>
+<li>обучением или обновлением модели;</li>
+<li>получением прогноза с помощью уже обученной модели.</li>
+</ul>
+<p>Для хранения результатов предусмотрены логические хранилища наборов данных, версий моделей и результатов экспериментов. Их физическая реализация на данном этапе не определяется.</p>
+<p><img alt="img.png" src="../images/img.png" /></p>
+<p><em>Примечание: диаграмма показывает логическую структуру потоков данных, а не физическую инфраструктуру. Хранилища D1–D3 могут быть реализованы как таблицы базы данных, файлы или комбинация этих способов.</em></p>
+<h3 id="43-uml-activity-diagram"><strong>4.3. UML Activity Diagram — процесс формирования прогноза</strong><a class="headerlink" href="#43-uml-activity-diagram" title="Permanent link">&para;</a></h3>
+<p>Основной сценарий работы ML-модуля начинается с получения данных от внешнего компонента. После приема выполняется проверка структуры и содержимого.</p>
+<p>Если данные некорректны, модуль фиксирует ошибку и не передает соответствующие записи в модель. Если проверка пройдена, данные синхронизируются по времени и преобразуются в признаки.</p>
+<p>Затем подготовленный вектор передается обученной версии XGBoost. Модель возвращает вероятности трех классов. Дополнительно может выполняться интерпретация результата, после чего прогноз формируется в стандартизированном формате и передается внешнему потребителю.</p>
+<p><img alt="img_1.png" src="../images/img_1.png" /></p>
+<h3 id="44-uml-sequence-diagram"><strong>4.4. UML Sequence Diagram — взаимодействие компонентов при прогнозировании</strong><a class="headerlink" href="#44-uml-sequence-diagram" title="Permanent link">&para;</a></h3>
+<p>Диаграмма последовательности показывает взаимодействие компонентов в момент получения нового прогноза.</p>
+<p>Внешний компонент передает входные данные через интерфейс приема. После валидации и подготовки признаков вызывается модель XGBoost. Модель возвращает вероятности классов. При необходимости дополнительно вызывается компонент интерпретации, который рассчитывает объяснение результата.</p>
+<p>После завершения обработки формируется ответ, который передается внешнему потребителю.</p>
+<p>Отдельно предусмотрена альтернативная ветвь для некорректных данных: в этом случае процесс прогнозирования прекращается до обращения к модели.</p>
+<p><img alt="img_2.png" src="../images/img_2.png" /></p>
+<h3 id="45-uml-activity-diagram-offline-"><strong>4.5. UML Activity Diagram — процесс offline-обучения</strong><a class="headerlink" href="#45-uml-activity-diagram-offline-" title="Permanent link">&para;</a></h3>
+<p>Обучение выполняется отдельно от процесса оперативного прогнозирования. Для запуска обучения используются исторические данные, прошедшие проверку и подготовку.</p>
+<p>На основании исторических наблюдений формируются целевые метки методом Triple Barrier. Далее данные разделяются на обучающую и тестовую выборки с соблюдением хронологического порядка. После обучения модель оценивается на отложенном временном интервале.</p>
+<p>В рамках эксперимента рассчитываются метрики классификации, анализируется важность признаков и проверяется устойчивость результатов. При неудовлетворительных показателях параметры могут быть изменены и обучение запущено повторно. При успешном завершении создается новая версия модели, которая сохраняется отдельно от предыдущей.</p>
+<p><img alt="img_3.png" src="../images/img_3.png" /></p>
+<h3 id="46-er-"><strong>4.6. ER-диаграмма — структура данных</strong><a class="headerlink" href="#46-er-" title="Permanent link">&para;</a></h3>
+<p>Для хранения информации о работе ML-модуля предлагается использовать модель, включающую наборы данных, признаки, версии моделей, эксперименты, прогнозы и результаты оценки.</p>
+<p>Основные сущности:</p>
+<ul>
+<li><strong>Dataset</strong> — описание набора данных, его назначения, временного диапазона и версии.</li>
+<li><strong>Feature</strong> — описание отдельного признака, включая его название, тип и источник.</li>
+<li><strong>DatasetFeature</strong> — связь между набором данных и используемыми признаками.</li>
+<li><strong>ModelVersion</strong> — информация об обученной версии модели, ее алгоритме и параметрах.</li>
+<li><strong>Experiment</strong> — описание запуска обучения или оценки, включая используемые наборы данных и конфигурацию.</li>
+<li><strong>Prediction</strong> — сформированный прогноз с вероятностями классов и временной меткой.</li>
+<li><strong>EvaluationMetric</strong> — результаты оценки качества модели.</li>
+<li><strong>FeatureExplanation</strong> — сведения об интерпретации прогноза или важности признаков.</li>
+</ul>
+<p>Концептуальная модель не фиксирует физическую реализацию хранения. В дальнейшем сущности могут быть представлены таблицами реляционной базы данных, документами или файлами. Выбор конкретного способа хранения зависит от требований общей системы и будет определен на последующих этапах разработки.</p>
+<p><img alt="img_4.png" src="../images/img_4.png" /></p>
+<p><strong>Пояснение к модели.</strong> Связь между экспериментом и версией модели допускает ситуацию, когда один эксперимент создает новую модель либо оценивает уже существующую. Поэтому она представлена как связь многие-ко-многим. В физической реализации такая связь может быть вынесена в отдельную ассоциативную сущность с указанием роли модели в эксперименте.</p>
+<p>Сущность <code>DatasetFeature</code> используется для фиксации состава признаков конкретного набора данных и параметров их предварительной обработки. Это позволяет учитывать, что разные эксперименты могут использовать различные наборы признаков.</p>
+<p>Сущность <code>FeatureExplanation</code> предназначена для хранения объяснений прогнозов и результатов анализа признаков. Конкретный формат этих сведений будет зависеть от выбранного способа интерпретации, например SHAP.</p>
+<h3 id="47-as-is-to-be"><strong>4.7. AS-IS и TO-BE</strong><a class="headerlink" href="#47-as-is-to-be" title="Permanent link">&para;</a></h3>
+<p>Для демонстрации необходимости разработки ML-модуля рассмотрим процесс анализа торговой ситуации до и после его внедрения.</p>
+<p><strong>AS-IS — существующий процесс.</strong></p>
+<p>В исходном варианте аналитик получает информацию из нескольких источников: ценовой график, SMC-разметку, новостные события и сезонные данные. Затем он самостоятельно сопоставляет эти сведения, оценивает возможное направление движения цены и формирует торговый сценарий.</p>
+<p>Основные недостатки такого подхода:</p>
+<ul>
+<li>данные могут иметь разные форматы и временные привязки;</li>
+<li>сопоставление информации выполняется вручную, возможны ошибки или пропуски из-за человеческого фактора;</li>
+<li>сложно объективно оценить вклад каждого признака;</li>
+<li>отсутствует единый механизм статистической оценки точности сформированных сценариев.</li>
+</ul>
+<p><img alt="img_5.png" src="../images/img_5.png" /></p>
+<p><strong>TO-BE — процесс с использованием ML-модуля.</strong></p>
+<p>В проектируемом варианте входные данные поступают в ML-модуль в стандартизированном формате. Перед использованием выполняется проверка структуры, типов и временной корректности. После этого данные преобразуются в набор признаков, который передается обученной модели XGBoost.</p>
+<p>Модель формирует вероятности трех классов. Дополнительно система может предоставить объяснение результата и сведения о влиянии отдельных признаков. Результат передается внешнему компоненту, который может использовать его для дальнейшего анализа или отображения пользователю.</p>
+<p><img alt="img_6.png" src="../images/img_6.png" /></p>
+<p>В проектируемом процессе основная часть повторяющихся операций выполняется автоматически. Это обеспечивает единый способ подготовки входных данных, снижает зависимость результата от ручного сопоставления информации и позволяет оценивать качество модели на исторических данных.</p>
+<p>При этом ML-модуль не устраняет необходимость аналитической оценки и проверки человеком. Его результат представляет собой вероятностную оценку сценариев, которую следует рассматривать как дополнительную информацию для принятия решений.</p>
+<h3 id="48"><strong>4.8. Обоснование метода формирования целевых меток</strong><a class="headerlink" href="#48" title="Permanent link">&para;</a></h3>
+<p>Для обучения модели необходимо определить целевую переменную, которая будет отражать результат развития рыночной ситуации после момента формирования признаков.</p>
+<p>В качестве основного подхода предлагается использовать <strong>Triple Barrier Method</strong>. Данный метод предусматривает три границы, определяющие результат наблюдения:</p>
+<ol>
+<li>Верхняя граница — уровень положительного изменения цены.</li>
+<li>Нижняя граница — уровень отрицательного изменения цены.</li>
+<li>Вертикальная граница — максимальный временной интервал, в течение которого оценивается результат.</li>
+</ol>
+<p>Верхняя и нижняя границы задают условия достижения положительного или отрицательного результата. Вертикальная граница ограничивает время наблюдения и позволяет завершить разметку, если цена не достигла ни одного из двух уровней в заданный период.</p>
+<p>Для трехклассовой постановки предлагается следующая интерпретация:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Условие</th>
+<th>Целевая метка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Верхняя граница достигнута раньше нижней</td>
+<td>LONG</td>
+</tr>
+<tr>
+<td>Нижняя граница достигнута раньше верхней</td>
+<td>SHORT</td>
+</tr>
+<tr>
+<td>Ни одна из направленных границ не достигнута до истечения вертикального барьера</td>
+<td>NO SIGNAL</td>
+</tr>
+</tbody>
+</table></div>
+<p>Такое определение является первоначальным ориентиром. При практической реализации необходимо дополнительно определить поведение алгоритма в пограничных случаях: одновременное касание барьеров внутри одной свечи, гэпы, недостаток исторических данных и истечение вертикального барьера при ненулевой доходности.</p>
+<p>Преимущество Triple Barrier по сравнению с простым фиксированным горизонтом заключается в том, что он учитывает достижение заданных уровней результата и ограничивает период наблюдения. Фиксированный горизонт может использоваться в качестве альтернативного подхода для сравнительного эксперимента.</p>
+<h3 id="49"><strong>4.9. Интерпретация и оценка качества модели</strong><a class="headerlink" href="#49" title="Permanent link">&para;</a></h3>
+<p>Поскольку модель машинного обучения может формировать сложные зависимости между признаками, одной оценки точности классификации недостаточно. Для анализа ее поведения предусматриваются дополнительные механизмы.</p>
+<p><strong>Оценка важности признаков.</strong> XGBoost предоставляет встроенные способы оценки важности признаков, например по числу использований признака в разбиениях дерева или по изменению функции потерь. Такие показатели позволяют получить общее представление о том, какие признаки чаще используются моделью. При этом они не всегда отражают причинное влияние признака на конкретный прогноз.</p>
+<p><strong>Локальная интерпретация с использованием SHAP.</strong> Для объяснения отдельных прогнозов предполагается использовать SHAP-значения. Они позволяют оценить вклад отдельных признаков в отклонение предсказания от базового значения. Это особенно важно для анализа ситуаций, в которых модель формирует неожиданную вероятность одного из классов.</p>
+<p><strong>Метрики классификации.</strong> Для оценки модели предусматривается расчет следующих показателей:</p>
+<ul>
+<li>Accuracy — общая доля правильных классификаций;</li>
+<li>Precision — точность положительных предсказаний для каждого класса;</li>
+<li>Recall — полнота обнаружения объектов соответствующего класса;</li>
+<li>F1-score — гармоническое среднее Precision и Recall;</li>
+<li>Confusion Matrix — матрица ошибок классификации;</li>
+<li>ROC-AUC — оценка способности разделять классы в применимой постановке.</li>
+</ul>
+<p>Для многоклассовой классификации ROC-AUC может рассчитываться по схемам One-vs-Rest или One-vs-One. При сильном дисбалансе классов особое внимание следует уделять Precision, Recall, F1-score и метрикам по каждому отдельному классу.</p>
+<p><strong>Калибровка вероятностей.</strong> Поскольку результатом работы модели являются вероятности LONG, SHORT и NO SIGNAL, важно оценивать не только правильность выбранного класса, но и соответствие выданных вероятностей фактической частоте событий.</p>
+<p><strong>Проверка на исторических данных.</strong> Разделение выборки должно выполняться хронологически. Случайное перемешивание финансовых временных рядов может привести к использованию информации из будущего при обучении относительно тестового наблюдения. Также необходимо учитывать пересечение интервалов формирования целевых меток и при необходимости применять временную очистку между выборками.</p>
+<p>Результаты обучения, оценки и интерпретации должны сохраняться с указанием версии модели, конфигурации эксперимента и временных границ использованных выборок. Это позволит сопоставлять разные варианты модели и выявлять причины изменения качества.</p>
+<h2 id="5"><strong>5. Проверка покрытия требований проектными решениями</strong><a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>Для проверки полноты проектирования сопоставим функциональные и нефункциональные требования с разработанными моделями и предусмотренными механизмами реализации.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Требования</th>
+<th>Проектное решение</th>
+<th>Способ проверки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01–FR-03</td>
+<td>Внешние интерфейсы приема OHLCV, SMC, новостных и сезонных данных; DFD</td>
+<td>Передача тестовых наборов каждого типа и проверка их приема</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Компонент Data Validator; UML Activity и Sequence</td>
+<td>Передача корректных и некорректных записей</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>Временная синхронизация и контроль доступности данных</td>
+<td>Проверка временных меток и отсутствие будущих значений в признаках</td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>Feature Processor</td>
+<td>Проверка типов, нормализации, кодирования и структуры вектора</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>Label Generator и Triple Barrier</td>
+<td>Проверка формирования классов на тестовых исторических сценариях</td>
+</tr>
+<tr>
+<td>FR-08–FR-09</td>
+<td>Training Manager и ModelVersion</td>
+<td>Запуск обучения и создание новой версии модели</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>XGBoost Model и Result Exporter</td>
+<td>Проверка наличия трех вероятностей и корректности выходного формата</td>
+</tr>
+<tr>
+<td>FR-11–FR-12</td>
+<td>Interpretability Module и FeatureExplanation</td>
+<td>Получение общей важности признаков и объяснения отдельного прогноза</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>Evaluation Module и EvaluationMetric</td>
+<td>Расчет метрик на отложенном временном интервале</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>Result Exporter</td>
+<td>Проверка структуры ответа и передачи его внешнему потребителю</td>
+</tr>
+</tbody>
+</table></div>
+<p>Нефункциональные требования покрываются следующими проектными решениями:</p>
+<ul>
+<li>NFR-01 обеспечивается временной синхронизацией, проверкой доступности данных и хронологическим разделением выборок.</li>
+<li>NFR-02 обеспечивается сохранением конфигурации экспериментов, параметров модели и настроек случайности.</li>
+<li>NFR-03 обеспечивается отдельным этапом валидации и фиксацией ошибок.</li>
+<li>NFR-04 обеспечивается стандартизацией входных и выходных форматов.</li>
+<li>NFR-05 обеспечивается разделением логики приема данных, подготовки признаков, обучения и прогнозирования.</li>
+<li>NFR-06 обеспечивается использованием SHAP, хранением объяснений и сведений о версиях модели.</li>
+<li>NFR-07 обеспечивается хронологическим разделением обучающих и тестовых выборок и контролем пересечения целевых интервалов.</li>
+<li>NFR-08 предусматривает измерение времени выполнения основных операций на согласованном объеме данных.</li>
+<li>NFR-09 обеспечивается сохранением нескольких версий моделей и результатов экспериментов.</li>
+</ul>
+<p>Таким образом, разработанные диаграммы и проектные решения покрывают основные функциональные возможности ML-модуля. Наиболее существенными для рассматриваемой предметной области являются контроль временной корректности данных, воспроизводимость обучения и возможность анализа причин формирования прогнозов.</p>
+<h2 id="6"><strong>6. Выводы</strong><a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>В ходе лабораторной работы выполнено проектирование ML-модуля для анализа торговых паттернов. Определены границы подсистемы, сформулированы функциональные и нефункциональные требования, рассмотрены основные нотации моделирования и выбраны средства для описания потоков данных, структуры информации и поведения программных компонентов.</p>
+<p>В качестве основных средств проектирования выбраны DFD, ER и UML. DFD позволила представить движение данных от внешних источников через процессы валидации и подготовки признаков к обучению и прогнозированию. ER-модель определила логическую структуру данных, необходимых для сохранения наборов данных, признаков, версий моделей, прогнозов и результатов экспериментов. UML использована для описания функциональных возможностей, последовательности обработки данных и взаимодействия внутренних компонентов ML-модуля.</p>
+<p>В качестве основного алгоритма классификации выбран XGBoost. Для обучения предусмотрен offline-процесс с возможностью повторного обучения на обновленных исторических данных. Для формирования целевой переменной предложено использовать Triple Barrier Method, позволяющий определять классы LONG, SHORT и NO SIGNAL на основании достижения верхней, нижней или вертикальной границы.</p>
+<p>Отдельное внимание при проектировании уделено интерпретируемости результатов. Предусмотрены оценка важности признаков, использование SHAP для объяснения отдельных прогнозов, расчет метрик классификации и проверка качества на отложенных исторических интервалах. Также предусмотрена имитация бэктестирования, при которой модель должна получать только ту информацию, которая была доступна на соответствующий момент времени.</p>
+<p>В результате сформирована логическая модель самостоятельного ML-модуля, который принимает стандартизированные данные от внешних компонентов, выполняет их проверку и преобразование, обучает модель машинного обучения и передает вероятностные прогнозы другим частям системы.</p>
+<h3 id="_1">Зависимости до реализации<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Согласовать с backend API точный список передаваемых данных и их формат</li>
+<li>Согласовать формат хранения данных, возможно интеграции с backend </li>
+</ul>
+  </div>
+</article>
+                                <div id="bottom-navigation" class="mx-auto flex h-16 w-full max-w-2xl items-center justify-between gap-2 px-4 md:px-0">
+    
+    <a class="button secondary" href="../../lab2/report/">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    class="tabler-icon tabler-icon-arrow-left">
+    <path d="M5 12l14 0"></path>
+    <path d="M5 12l6 6"></path>
+    <path d="M5 12l6 -6"></path>
+</svg>
+    <span class="max-[500px]:hidden truncate">ЛР 2 — обоснование актуальности ВКР</span>
+</a>
+    
+    
+    <a class="button secondary" href="../../../../diagrams/">
+    <span class="max-[500px]:hidden truncate">Диаграммы</span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+    class="tabler-icon tabler-icon-arrow-right">
+    <path d="M5 12l14 0"></path>
+    <path d="M13 18l6 -6"></path>
+    <path d="M13 6l6 6"></path>
+</svg>
+</a>
+    
+</div>
+                                
+                                
+                            </div>
+                            
+                            <dialog id="bottom-sidebar" onclick="onBottomSidebarDialogClick(event)" class="bg-transparent"
+    style="position: fixed; left: 0px; top: 0px; transform: translate(0px, 58px); min-width: max-content; --radix-popper-transform-origin: 0% 0px; will-change: transform; z-index: 50; --radix-popper-available-width: 504px; --radix-popper-available-height: 857px; --radix-popper-anchor-width: 72.94999694824219px; --radix-popper-anchor-height: 32px;">
+    <div data-side="bottom" data-align="start" data-state="open" role="dialog" data-slot="popover-content"
+        class="text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 origin-(--radix-popover-content-transform-origin) border outline-hidden bg-background/90 no-scrollbar h-(--radix-popper-available-height) w-(--radix-popper-available-width) overflow-y-auto rounded-none border-none p-0 shadow-none backdrop-blur duration-100"
+        style="--radix-popover-content-transform-origin: var(--radix-popper-transform-origin); --radix-popover-content-available-width: var(--radix-popper-available-width); --radix-popover-content-available-height: var(--radix-popper-available-height); --radix-popover-trigger-width: var(--radix-popper-anchor-width); --radix-popover-trigger-height: var(--radix-popper-anchor-height);"
+        tabindex="-1">
+        <div class="flex flex-col gap-12 overflow-auto px-6 py-6">
+            
+            
+            
+
+            
+            <div class="flex flex-col gap-4">
+                <div class="text-muted-foreground text-sm font-medium">Menu</div>
+                <div class="flex flex-col gap-3">
+                    
+                    <a class="text-2xl font-medium" href="../../../..">
+                        
+                        Главная
+                        
+                    </a>
+                    
+                    <a class="text-2xl font-medium" href="../../../../diagrams/">
+                        
+                        Диаграммы
+                        
+                    </a>
+                    
+                </div>
+            </div>
+            
+
+            
+            <div class="flex flex-col gap-8">
+                
+                <div class="flex flex-col gap-4">
+                    <div class="text-muted-foreground text-sm font-medium">Отчёты студентов</div>
+                    
+                    <div class="flex flex-col gap-3">
+                        
+                        <a class="text-2xl font-medium" href="../../../">
+                            
+                            Все отчёты
+                            
+                        </a>
+                        
+                    </div>
+                    
+                </div>
+                
+                <div class="flex flex-col gap-4">
+                    <div class="text-muted-foreground text-sm font-medium">Шаблон ЛР 2</div>
+                    
+                    <div class="flex flex-col gap-3">
+                        
+                        <a class="text-2xl font-medium" href="../../../../research/report/">
+                            
+                            ЛР 2 — обоснование актуальности ВКР
+                            
+                        </a>
+                        
+                    </div>
+                    
+                </div>
+                
+                <div class="flex flex-col gap-4">
+                    <div class="text-muted-foreground text-sm font-medium">Шаблон ЛР 3</div>
+                    
+                    <div class="flex flex-col gap-3">
+                        
+                        <a class="text-2xl font-medium" href="../../../../design/report/">
+                            
+                            ЛР 3 — проектирование
+                            
+                        </a>
+                        
+                    </div>
+                    
+                </div>
+                
+            </div>
+            
+            
+
+        </div>
+    </div>
+</dialog>
+                            <div
+                                class="sticky top-[calc(var(--header-height)+1px)] ml-auto hidden h-[calc(100svh-var(--header-height)-var(--footer-height))] w-72 flex-col gap-4 overflow-hidden overscroll-none pb-8 xl:flex">
+                                <div class="h-(--top-spacing) shrink-0"></div>
+                                
+                                
+                                <div id="toc" view-transition-name="toc" class="no-scrollbar overflow-y-auto px-8">
+    <div class="flex flex-col gap-2 p-4 pt-0 text-sm">
+        <p class="text-muted-foreground bg-background sticky top-0 h-6 text-xs">On This Page</p>
+        
+        
+        
+        
+        <a href="#1" data-active="false" data-depth="2">
+            1. Введение
+        </a>
+        
+        
+        <a href="#11" data-active="false" data-depth="3">
+            1.1. Границы проектирования и вклад автора
+        </a>
+        
+        <a href="#12" data-active="false" data-depth="3">
+            1.2. Описание предметной области
+        </a>
+        
+        <a href="#13" data-active="false" data-depth="3">
+            1.3. Функциональные требования
+        </a>
+        
+        <a href="#14" data-active="false" data-depth="3">
+            1.4. Нефункциональные требования
+        </a>
+        
+        
+
+        
+        <a href="#2" data-active="false" data-depth="2">
+            2. Обзор нотаций и видов диаграмм проектирования
+        </a>
+        
+
+        
+        <a href="#3-ml-" data-active="false" data-depth="2">
+            3. Выбор нотаций для проектирования ML-модуля
+        </a>
+        
+        
+        <a href="#31-dfd" data-active="false" data-depth="3">
+            3.1. DFD — моделирование потоков данных
+        </a>
+        
+        <a href="#32-er" data-active="false" data-depth="3">
+            3.2. ER — концептуальное моделирование данных
+        </a>
+        
+        <a href="#33-uml" data-active="false" data-depth="3">
+            3.3. UML — моделирование поведения и взаимодействия компонентов
+        </a>
+        
+        
+
+        
+        <a href="#4" data-active="false" data-depth="2">
+            4. Проектирование
+        </a>
+        
+        
+        <a href="#41-uml" data-active="false" data-depth="3">
+            4.1. Диаграмма вариантов использования UML
+        </a>
+        
+        <a href="#42-dfd" data-active="false" data-depth="3">
+            4.2. DFD — диаграмма потоков данных
+        </a>
+        
+        <a href="#43-uml-activity-diagram" data-active="false" data-depth="3">
+            4.3. UML Activity Diagram — процесс формирования прогноза
+        </a>
+        
+        <a href="#44-uml-sequence-diagram" data-active="false" data-depth="3">
+            4.4. UML Sequence Diagram — взаимодействие компонентов при прогнозировании
+        </a>
+        
+        <a href="#45-uml-activity-diagram-offline-" data-active="false" data-depth="3">
+            4.5. UML Activity Diagram — процесс offline-обучения
+        </a>
+        
+        <a href="#46-er-" data-active="false" data-depth="3">
+            4.6. ER-диаграмма — структура данных
+        </a>
+        
+        <a href="#47-as-is-to-be" data-active="false" data-depth="3">
+            4.7. AS-IS и TO-BE
+        </a>
+        
+        <a href="#48" data-active="false" data-depth="3">
+            4.8. Обоснование метода формирования целевых меток
+        </a>
+        
+        <a href="#49" data-active="false" data-depth="3">
+            4.9. Интерпретация и оценка качества модели
+        </a>
+        
+        
+
+        
+        <a href="#5" data-active="false" data-depth="2">
+            5. Проверка покрытия требований проектными решениями
+        </a>
+        
+
+        
+        <a href="#6" data-active="false" data-depth="2">
+            6. Выводы
+        </a>
+        
+        
+        <a href="#_1" data-active="false" data-depth="3">
+            Зависимости до реализации
+        </a>
+        
+        
+
+        
+        
+        
+        
+
+    </div>
+    <div class="h-12"></div>
+
+</div>
+                                
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer view-transition-name="footer"
+    class="group-has-[.section-soft]/body:bg-surface/40 3xl:fixed:bg-transparent dark:bg-transparent">
+    <div class="container-wrapper px-4 xl:px-6">
+        <div class="flex h-(--footer-height) items-center justify-between">
+            <div class="text-muted-foreground w-full text-center text-xs leading-loose sm:text-sm">
+                
+                <a href="https://github.com/asiffer/mkdocs-shadcn">shadcn theme</a> provided by
+                <a href="https://github.com/asiffer">@asiffer</a>
+            </div>
+        </div>
+    </div>
+</footer>
+    </div>
+     
+
+<script src="../../../../search/main.js"></script>
+
+
+    
+
+    <script integrity="sha384-JLNLRFGzvOp0up707XKgSnAjjt1w5BF/+lbeLQvlf6mNwf0m89IXFdpNAk4t6Hcs"
+        src="../../../../js/copy-button.js"></script>
+    <script integrity="sha384-JBx6cBEiyhK1KPwZgBHiI6GDaAmvlOxMQFyWAZTEpW5Ifo5XQ2LBcJ61GVOumwF1"
+        src="../../../../js/sidebar.js"></script>
+    <script integrity="sha384-fNURFMRt0p/HqXnQnV4+CT9dX1GiU5F0fC3pFbg7gfoANytoUMErSW7suWSBkSuF"
+        src="../../../../js/slider.js"></script>
+    <script>updatePygmentsStylesheet();</script>
+    
+    
+    
+    <script type="speculationrules">
+{
+  "prerender": [
+    {
+      "where": {
+          "selector_matches": ["#next-button", "#previous-button"]
+      }
+    }
+  ]
+}
+</script>
+</body>
+
+</html>
