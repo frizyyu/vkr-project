@@ -97,6 +97,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: mkdocs-publish
+      url: ${{ steps.publish.outputs.url }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -109,21 +113,62 @@ jobs:
           name: mkdocs-site
           path: built-site
 
-      - name: Update the selected directory on gh-pages
+      - name: Publish on GitHub Pages
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.MKDOCS_PUBLISH_TOKEN }}
-          SITE_URL: ${{ vars.MKDOCS_SITE_URL || 'https://frizyyu.github.io/vkr-project/' }}
           PREFIX: ${{ needs.build.outputs.prefix }}
           OPERATION: ${{ needs.build.outputs.operation }}
         run: |
           set -euo pipefail
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "::error::Add the repository secret MKDOCS_PUBLISH_TOKEN with Contents write access."
+            echo "::error::Set MKDOCS_PUBLISH_TOKEN in the mkdocs-publish environment."
             exit 1
+          fi
+
+          pages_api="repos/$GITHUB_REPOSITORY/pages"
+          check_source() {
+            if ! jq -e '.build_type == "legacy" and .source.branch == "gh-pages" and .source.path == "/"' >/dev/null <<< "$1"; then
+              echo '::error::The existing GitHub Pages site uses a different publishing source.'
+              exit 1
+            fi
+          }
+
+          pages=''
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)" == true ]]; then
+            pages=$(gh api "$pages_api")
+            check_source "$pages"
+          fi
+
+          version="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ "$OPERATION" == publish ]]; then
+            printf '%s\n' "$version" > built-site/_mkdocs_build.txt
           fi
           gh auth setup-git
           python .github/scripts/publish_mkdocs.py \
             "https://github.com/$GITHUB_REPOSITORY.git" built-site "$PREFIX" "$OPERATION"
-          if [[ "$OPERATION" == publish ]]; then
-            printf '[Открыть документацию](%s/)\n' "${SITE_URL%/}${PREFIX:+/$PREFIX}" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$OPERATION" == delete ]]; then
+            exit 0
           fi
+          if [[ -z "$pages" ]]; then
+            if ! pages=$(gh api --method POST "$pages_api" \
+              -f build_type=legacy -f 'source[branch]=gh-pages' -f 'source[path]=/'); then
+              pages=$(gh api "$pages_api")
+            fi
+            check_source "$pages"
+          fi
+
+          site_url=$(jq -er '.html_url | select(startswith("https://") or startswith("http://"))' <<< "$pages")
+          url="${site_url%/}${PREFIX:+/$PREFIX}/"
+          for attempt in {1..60}; do
+            deployed=$(curl -fsSL --max-time 5 "${url}_mkdocs_build.txt?run=$version" 2>/dev/null || true)
+            if [[ "$deployed" == "$version" ]]; then
+              printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+              printf '[Открыть документацию](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo '::error::GitHub Pages has not published this build yet. Check the Pages build in Actions.'
+          exit 1

@@ -40,11 +40,11 @@
 
 Однократная настройка для владельца репозитория:
 
-1. Добавьте секрет `MKDOCS_PUBLISH_TOKEN` в **Settings → Secrets and variables → Actions**. Используйте fine-grained токен владельца для этого репозитория с разрешением **Contents: Read and write**. GitHub Pages запускает публикацию при пуше от пользователя.
-2. После слияния конфигурации в `main` запустите **Publish MkDocs** на `main` с пустым `pr_number`, чтобы создать ветку `gh-pages`.
-3. В [Settings → Pages](https://github.com/frizyyu/vkr-project/settings/pages) выберите **Deploy from a branch → gh-pages → / (root)**.
+1. В **Settings → Environments** создайте `mkdocs-publish`. В **Deployment branches and tags** разрешите только ветку `main`.
+2. Добавьте в это окружение секрет `MKDOCS_PUBLISH_TOKEN`. Значение — fine-grained токен владельца для этого репозитория. Для автоматического создания Pages нужны **Contents**, **Pages** и **Administration** с доступом **Read and write**.
+3. Влейте конфигурацию в `main`. **Publish MkDocs** автоматически создаст `gh-pages`, подключит его к GitHub Pages и дождётся появления сайта.
 
-Для уже открытого PR можно вручную запустить **Publish MkDocs** на `main` с нужным `pr_number`. С собственным доменом в Pages задайте переменную `MKDOCS_SITE_URL`, чтобы ссылки в Summary имели вид `https://docs.example.org/!5/`.
+Для уже открытого PR можно вручную запустить **Publish MkDocs** на `main` с нужным `pr_number`. После публикации ссылка появится в Summary запуска и в окружении `mkdocs-publish`. Если в Pages настроен собственный домен, workflow определит адрес автоматически.
 
 ### Локальная сборка
 
