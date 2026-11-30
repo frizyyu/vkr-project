@@ -1,4 +1,5 @@
-article:has(.project-hero) #page-header {
+article:has(.project-hero) #page-header,
+#toc:not(:has(a)) {
   display: none;
 }
 
