@@ -48,17 +48,20 @@
 
 ### Локальная сборка
 
-Из корня репозитория в PowerShell:
+Нужны Python 3.11+ и Java 21. Для некоторых типов диаграмм PlantUML также нужен Graphviz. Команды для PowerShell выполняются из корня репозитория.
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt
+.\.venv\Scripts\python.exe .github/scripts/setup_plantuml.py
 .\.venv\Scripts\python.exe -m mkdocs serve
 ```
 
 Откройте [127.0.0.1:8000](http://127.0.0.1:8000). В меню **Отчёты студентов** видны материалы из текущей ветки. MkDocs обновляет превью при изменении файлов.
 
 Добавляйте отчёты в `docs/students/<студент>/<лабораторная>/`. Для отображаемого имени студента укажите `title` в файле `.pages` его папки. Ссылки и изображения проверяются командой `mkdocs build --strict`. В Linux и macOS путь к Python окружения — `.venv/bin/python`.
+
+Диаграммы добавляются блоками `mermaid` и `plantuml`. Mermaid рисует схему в браузере после загрузки библиотеки. PlantUML строит SVG при сборке на компьютере или в Actions. [Примеры в Markdown](docs/diagrams.md).
 
 ## Проект
 

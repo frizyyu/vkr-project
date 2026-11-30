@@ -2,7 +2,7 @@ name: Publish MkDocs
 
 on:
   push:
-    branches: [main, docs-mkdocs]
+    branches: [main, 'docs-mkdocs*']
   pull_request_target:
     branches: [main]
     types: [opened, synchronize, reopened, closed]
@@ -18,14 +18,14 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: mkdocs-publish-${{ github.event.pull_request.number || inputs.pr_number || 'main' }}
+  group: mkdocs-publish-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     if: >-
       (github.ref == 'refs/heads/main' ||
-       (github.event_name == 'push' && github.ref == 'refs/heads/docs-mkdocs')) &&
+       (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/docs-mkdocs'))) &&
       (github.event_name != 'pull_request_target' ||
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
@@ -66,10 +66,12 @@ jobs:
           git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           [[ "$(git rev-parse FETCH_HEAD)" == "$head" ]]
           tree=$(git merge-tree --write-tree HEAD "$head")
-          mkdir -p "$RUNNER_TEMP/pr-source"
-          git archive "$tree" docs | tar -xf - -C "$RUNNER_TEMP/pr-source"
-          [[ -z "$(find "$RUNNER_TEMP/pr-source/docs" -type l -print -quit)" ]]
-          echo "MKDOCS_DOCS_DIR=$RUNNER_TEMP/pr-source/docs" >> "$GITHUB_ENV"
+          # Shadcn searches for the Git history of pages inside the checkout.
+          pr_source="$GITHUB_WORKSPACE/.cache/pr-source"
+          mkdir -p "$pr_source"
+          git archive "$tree" docs | tar -xf - -C "$pr_source"
+          [[ -z "$(find "$pr_source/docs" -type l -print -quit)" ]]
+          echo "MKDOCS_DOCS_DIR=$pr_source/docs" >> "$GITHUB_ENV"
           echo 'operation=publish' >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v6
@@ -79,10 +81,17 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-docs.txt
 
+      - uses: actions/setup-java@v5
+        if: steps.source.outputs.operation == 'publish'
+        with:
+          distribution: temurin
+          java-version: '21'
+
       - name: Build MkDocs
         if: steps.source.outputs.operation == 'publish'
         run: |
           python -m pip install -r requirements-docs.txt
+          python .github/scripts/setup_plantuml.py
           python -m mkdocs build --strict
 
       - uses: actions/upload-artifact@v7
