@@ -25,10 +25,15 @@
   border-bottom: 1px solid var(--ifm-toc-border-color);
 }
 
-div[role='banner'][class*='announcementBar'] {
-  --docusaurus-announcement-bar-height: auto;
-  padding-block: 0.3rem;
+.theme-announcement-bar {
+  --docusaurus-announcement-bar-height: 1.65rem;
+  min-height: var(--docusaurus-announcement-bar-height);
+  font-size: 0.8125rem;
   font-weight: 650;
+}
+
+.theme-announcement-bar a {
+  text-underline-offset: 0.18em;
 }
 
 .markdown img[src^='data:image/svg+xml'] {
