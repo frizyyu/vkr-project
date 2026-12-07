@@ -3,9 +3,9 @@ name: Publish documentation
 on:
   push:
     branches: [main, 'docs-*']
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, closed]
+  workflow_run:
+    workflows: [Documentation PR event]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr_number:
@@ -18,7 +18,11 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: mkdocs-publish-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
+  group: >-
+    mkdocs-publish-${{ github.event_name == 'workflow_run' &&
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.display_title || format('ignored-{0}', github.run_id)) ||
+      inputs.pr_number && format('docs-pr-{0}', inputs.pr_number) || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,8 +30,10 @@ jobs:
     if: >-
       (github.ref == 'refs/heads/main' ||
        (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/docs-'))) &&
-      (github.event_name != 'pull_request_target' ||
-       github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     outputs:
       prefix: ${{ steps.source.outputs.prefix }}
@@ -43,9 +49,15 @@ jobs:
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+          PR_EVENT_TITLE: ${{ github.event.workflow_run.display_title }}
+          PR_NUMBER: ${{ inputs.pr_number }}
         run: |
           set -euo pipefail
+          # The signal supplies only the PR number. GitHub provides its current state and source.
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            [[ "$PR_EVENT_TITLE" =~ ^docs-pr-[1-9][0-9]*$ ]]
+            PR_NUMBER="${PR_EVENT_TITLE#docs-pr-}"
+          fi
           if [[ -z "$PR_NUMBER" ]]; then
             printf 'prefix=\noperation=publish\n' >> "$GITHUB_OUTPUT"
             exit 0
