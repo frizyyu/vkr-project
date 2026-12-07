@@ -108,6 +108,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
     environment:
       name: mkdocs-publish
       url: ${{ steps.publish.outputs.url }}
@@ -158,10 +161,10 @@ jobs:
           python .github/scripts/publish_mkdocs.py \
             "https://github.com/$GITHUB_REPOSITORY.git" built-site "$PREFIX" "$OPERATION"
 
-          if [[ "$OPERATION" == delete ]]; then
-            exit 0
-          fi
           if [[ -z "$pages" ]]; then
+            if [[ "$OPERATION" == delete ]]; then
+              exit 0
+            fi
             if ! pages=$(gh api --method POST "$pages_api" \
               -f build_type=legacy -f 'source[branch]=gh-pages' -f 'source[path]=/'); then
               pages=$(gh api "$pages_api")
@@ -171,14 +174,54 @@ jobs:
 
           site_url=$(jq -er '.html_url | select(startswith("https://") or startswith("http://"))' <<< "$pages")
           url="${site_url%/}${PREFIX:+/$PREFIX}/"
+          if [[ "$OPERATION" == delete ]]; then
+            for attempt in {1..60}; do
+              status=$(curl -sSL --max-time 5 -o /dev/null -w '%{http_code}' "${url}?cleanup=$version" || true)
+              if [[ "$status" == 404 || "$status" == 410 ]]; then
+                exit 0
+              fi
+              sleep 10
+            done
+            echo '::error::The closed PR preview is still being served by GitHub Pages.'
+            exit 1
+          fi
+
           for attempt in {1..60}; do
             deployed=$(curl -fsSL --max-time 5 "${url}_docs_build.txt?run=$version" 2>/dev/null || true)
             if [[ "$deployed" == "$version" ]]; then
               printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
-              printf '[Открыть документацию](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+              label='Открыть документацию'
+              if [[ -n "$PREFIX" ]]; then
+                label='Превью документации'
+              fi
+              printf '[%s](%s)\n' "$label" "$url" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 10
           done
           echo '::error::GitHub Pages has not published this build yet. Check the Pages build in Actions.'
           exit 1
+
+      - name: Link the preview in the PR
+        if: needs.build.outputs.prefix != '' && steps.publish.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: ${{ needs.build.outputs.prefix }}
+          PREVIEW_URL: ${{ steps.publish.outputs.url }}
+        run: |
+          set -euo pipefail
+          pr="${PREFIX#!}"
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .state)" != open ]]; then
+            exit 0
+          fi
+
+          comments="repos/$GITHUB_REPOSITORY/issues/$pr/comments"
+          ids=$(gh api --paginate "$comments" --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- docs-preview -->"))) | .id')
+          body=$(printf '<!-- docs-preview -->\n[Превью документации](%s)' "$PREVIEW_URL")
+          if [[ -n "$ids" ]]; then
+            id="${ids%%$'\n'*}"
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" --silent
+          else
+            gh api --method POST "$comments" -f body="$body" --silent
+          fi
