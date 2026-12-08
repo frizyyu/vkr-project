@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.webpackChunkvkr_documentation)?self.webpackChunkvkr_documentation:self.webpackChunkvkr_documentation=[]).push([[9590],{59590(e,r,a){a.d(r,{createPieServices:()=>c.f});var c=a(26041);a(4954)}}]);
