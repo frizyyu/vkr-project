@@ -11,8 +11,8 @@
 
 Условия лабораторных хранятся на Google Диске. На GitHub — шаблоны отчётов и пояснения, куда загрузить результаты:
 
-- **ЛР 2:** [условия](https://docs.google.com/document/d/1AUkfCrnECeBZ_7J4OcKBxSRCcol2ODT-/edit) · [папка и сдача](course/lab2.md) · [шаблон `docs/research/report.md`](docs/research/report.md).
-- **ЛР 3:** [условия](https://docs.google.com/document/d/1eUcNd1wMwoVaSu-DSS-cVRgLJvTT6vza/edit) · [папка и сдача](course/lab3.md) · [шаблон `docs/design/report.md`](docs/design/report.md).
+- **ЛР 2:** [условия](https://docs.google.com/document/d/1AUkfCrnECeBZ_7J4OcKBxSRCcol2ODT-/edit) · [папка и сдача](course/lab2.md) · [шаблон](docs/additional/templates/lab2.md).
+- **ЛР 3:** [условия](https://docs.google.com/document/d/1eUcNd1wMwoVaSu-DSS-cVRgLJvTT6vza/edit) · [папка и сдача](course/lab3.md) · [шаблон](docs/additional/templates/lab3.md).
 
 ## Обратная связь по курсу
 
@@ -24,9 +24,9 @@
 
 | Папка | Материалы |
 |---|---|
-| [docs/research/](docs/research/) | Тема, источники, аналоги, цель и задачи |
+| [docs/students/](docs/students/) | Страницы участников и отчёты |
 | [docs/requirements/](docs/requirements/) | Техническое задание и требования |
-| [docs/design/](docs/design/) | Модели, диаграммы и архитектура |
+| [docs/additional/](docs/additional/) | Шаблоны отчётов и примеры плагинов |
 | [docs/implementation/](docs/implementation/) | Реализация, запуск и проверка результата |
 | [docs/results/](docs/results/) | Итоговый отчёт, материалы ВКР и выбранного варианта восьмого семестра |
 | [assets/](assets/) | Изображения и диаграммы |
@@ -58,9 +58,9 @@ npm --prefix website run start
 
 Откройте [localhost:3000/vkr-project/](http://localhost:3000/vkr-project/). Команда `npm --prefix website run build` собирает сайт и проверяет ссылки.
 
-У студента есть папка `docs/students/<имя-фамилия>/`. В её `index.md` первая строка `# Имя Фамилия` задаёт заголовок, а `label` в `_category_.json` — имя в меню. Лабораторные размещаются в `lab2/report.md`, `lab3/report.md` и т. д. Сайт автоматически добавляет ссылки на них на страницу студента.
+У участника команды есть папка `docs/students/<имя-фамилия>/`. В `index.md` описана его роль, а `label` в `_category_.json` задаёт имя в меню «Команда». Лабораторные размещаются в `lab2/report.md`, `lab3/report.md` и т. д. Сайт автоматически добавляет их в меню и на страницу участника.
 
-Диаграммы добавляются блоками `mermaid` и `plantuml`. Mermaid рисует схему в браузере после загрузки библиотеки. PlantUML строит SVG при сборке на компьютере или в Actions. [Примеры в Markdown](docs/diagrams.md).
+Диаграммы добавляются блоками `mermaid` и `plantuml`. Redocusaurus строит справочник из спецификации в `website/openapi/`. [Инструкции и примеры](docs/additional/plugins.md).
 
 ## Проект
 

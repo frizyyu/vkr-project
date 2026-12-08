@@ -7,8 +7,8 @@
 | Этап | Что сдавать | Срок |
 |---|---|---|
 | ЛР 1 — анкета | Заполнить анкету по ссылке преподавателя; PR не нужен. | По указанию преподавателя |
-| ЛР 2 — обоснование актуальности ВКР | [Условия на Google Диске](https://docs.google.com/document/d/1AUkfCrnECeBZ_7J4OcKBxSRCcol2ODT-/edit) · [Папка и сдача](lab2.md) · [Шаблон `docs/research/report.md`](../docs/research/report.md) | **31 октября 2026** |
-| ЛР 3 — проектирование | [Условия на Google Диске](https://docs.google.com/document/d/1eUcNd1wMwoVaSu-DSS-cVRgLJvTT6vza/edit) · [Папка и сдача](lab3.md) · [Шаблон `docs/design/report.md`](../docs/design/report.md) | **30 ноября 2026** |
+| ЛР 2 — обоснование актуальности ВКР | [Условия на Google Диске](https://docs.google.com/document/d/1AUkfCrnECeBZ_7J4OcKBxSRCcol2ODT-/edit) · [Папка и сдача](lab2.md) · [Шаблон ЛР 2](../docs/additional/templates/lab2.md) | **31 октября 2026** |
+| ЛР 3 — проектирование | [Условия на Google Диске](https://docs.google.com/document/d/1eUcNd1wMwoVaSu-DSS-cVRgLJvTT6vza/edit) · [Папка и сдача](lab3.md) · [Шаблон ЛР 3](../docs/additional/templates/lab3.md) | **30 ноября 2026** |
 | Итоговый отчёт | Собрать результаты семестра в отчёт в `docs/results/` и сдать отдельным PR. Проверяем содержание, соответствие ГОСТу и требованиям оформления курса. | В конце седьмого семестра |
 
 [Задания седьмого семестра](https://drive.google.com/drive/folders/1bopAUB9PmbcPot5QAzBv53ivocpu9yyP).
