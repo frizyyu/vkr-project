@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {existsSync, readFileSync, readdirSync} from 'node:fs';
+import {existsSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {visit} from 'unist-util-visit';
 
@@ -13,6 +13,15 @@ const list = (items) => ({
     children: [{type: 'paragraph', children: [link(url, label)]}],
   })),
 });
+
+const labTitles = {
+  2: 'Обоснование актуальности',
+  3: 'Проектирование информационных систем',
+};
+
+export function labTitle(number) {
+  return labTitles[number] ?? `Лабораторная работа №${number}`;
+}
 
 export function docsContent({docsDir, root}) {
   return (tree, file) => {
@@ -51,22 +60,14 @@ export function docsContent({docsDir, root}) {
         .filter((name) => /^lab\d+$/.test(name) && existsSync(path.join(directory, name, 'report.md')))
         .sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)));
       if (reports.length) {
-        tree.children.push(list(reports.map((name) => [`${name}/report.md`, `Лабораторная №${name.slice(3)}`])));
+        tree.children.push(
+          {type: 'heading', depth: 2, children: [text('Лабораторные работы')]},
+          list(reports.map((name) => [`${name}/report.md`, labTitle(name.slice(3))])),
+        );
       } else {
         tree.children.push({type: 'paragraph', children: [text('В этой версии сайта пока нет лабораторных работ.')]});
       }
     }
 
-    if (path.relative(docsDir, source).split(path.sep).join('/') === 'students/index.md') {
-      const directory = path.dirname(source);
-      const students = readdirSync(directory, {withFileTypes: true})
-        .filter((entry) => entry.isDirectory() && existsSync(path.join(directory, entry.name, 'index.md')))
-        .map(({name}) => {
-          const index = readFileSync(path.join(directory, name, 'index.md'), 'utf8');
-          return [`${name}/index.md`, index.match(/^# (.+)$/m)?.[1]?.trim() || name];
-        })
-        .sort((a, b) => a[1].localeCompare(b[1], 'ru'));
-      tree.children.push(list(students));
-    }
   };
 }
