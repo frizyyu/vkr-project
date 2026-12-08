@@ -1,1 +1,0 @@
-"use strict";(Array.isArray(self.webpackChunkvkr_documentation)?self.webpackChunkvkr_documentation:self.webpackChunkvkr_documentation=[]).push([[3327],{3327(e,a,r){r.d(a,{createPacketServices:()=>c.$});var c=r(3263);r(4954)}}]);

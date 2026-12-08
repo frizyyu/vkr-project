@@ -1,1 +1,0 @@
-(Array.isArray(self.webpackChunkvkr_documentation)?self.webpackChunkvkr_documentation:self.webpackChunkvkr_documentation=[]).push([[5741],{5741(){}}]);
