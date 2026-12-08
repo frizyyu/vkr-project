@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.webpackChunkvkr_documentation)?self.webpackChunkvkr_documentation:self.webpackChunkvkr_documentation=[]).push([[8365],{98365(e,a,r){r.d(a,{createRadarServices:()=>c.f});var c=r(25552);r(4954)}}]);
