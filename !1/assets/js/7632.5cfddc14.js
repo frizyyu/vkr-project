@@ -1,1 +1,0 @@
-"use strict";(Array.isArray(self.webpackChunkvkr_documentation)?self.webpackChunkvkr_documentation:self.webpackChunkvkr_documentation=[]).push([[7632],{7632(e,r,a){a.d(r,{createWardleyServices:()=>c.J});var c=a(9427);a(4954)}}]);
