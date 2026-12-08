@@ -1,0 +1,33 @@
+@startuml
+skinparam defaultFontName SansSerif
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #DCECF8
+  BorderColor #254A64
+}
+title C4 — контейнеры CrispyTrade
+
+actor "Трейдер / аналитик" as User
+rectangle "CrispyTrade" {
+  rectangle "Angular SPA\nГрафик, Replay, профиль и дневник" as UI
+  rectangle "Go API\nREST, WebSocket, снимки, доступ" as API
+  rectangle "Go Workers\nИмпорт, SMC, сезонность, сигналы, бэктест" as Worker
+  queue "Kafka\nИмпорт, задания и события обновления" as Kafka
+  database "PostgreSQL\nПрофиль, дневник, календарь и журнал" as PG
+  database "ClickHouse\nСвечи, тики, разметка и признаки" as CH
+  database "Redis\nКеш, текущие свечи, состояние Replay" as Cache
+  storage "S3 / Parquet\nИсторические наборы и результаты" as S3
+}
+rectangle "Внешние источники\nКотировки, календарь и новости" as Source #EEEEEE
+
+User -down-> UI
+UI -down-> API : HTTPS REST / WSS
+Source -down-> Worker : Свечи и релизы
+Kafka <-right-> Worker : Protobuf
+API -down-> PG : Доступ, курсоры, задания
+API -down-> CH : История
+API -down-> Cache : Оперативное состояние
+Worker --> PG : Версии, публикации, задания
+Worker --> CH : Версии и расчёты
+Worker -down-> S3 : Наборы и результаты
+@enduml
