@@ -1,0 +1,67 @@
+openapi: 3.0.3
+info:
+  title: CrispyTrade · OpenAPI
+  version: 0.1.0
+  description: Учебный пример спецификации исторического снимка для режима Replay.
+tags:
+  - name: Replay
+    description: Данные, доступные в выбранной точке истории.
+paths:
+  /v1/snapshots/replay:
+    get:
+      operationId: getReplaySnapshot
+      summary: Получить исторический снимок
+      tags:
+        - Replay
+      parameters:
+        - in: query
+          name: instrument
+          description: Торговый инструмент.
+          required: true
+          schema:
+            type: string
+            enum:
+              - EURUSD
+              - GBPUSD
+              - XAUUSD
+          example: EURUSD
+        - in: query
+          name: at
+          description: Время снимка в UTC.
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: '2026-10-30T14:00:00Z'
+      responses:
+        '200':
+          description: Снимок для выбранного инструмента и времени.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplaySnapshot'
+              example:
+                instrument: EURUSD
+                at: '2026-10-30T14:00:00Z'
+                datasetVersion: '2026-10-30'
+        '400':
+          description: Инструмент или время указаны в неверном формате.
+        '404':
+          description: Для указанного времени нет снимка.
+components:
+  schemas:
+    ReplaySnapshot:
+      type: object
+      required:
+        - instrument
+        - at
+        - datasetVersion
+      properties:
+        instrument:
+          type: string
+        at:
+          type: string
+          format: date-time
+        datasetVersion:
+          type: string
+          description: Версия набора данных, использованная для снимка.
