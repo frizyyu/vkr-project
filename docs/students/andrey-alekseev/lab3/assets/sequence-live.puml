@@ -5,30 +5,41 @@ hide footbox
 title Live — импорт, снимок и продолжение потока
 
 participant "Поставщик" as Source
-participant "Адаптер импорта" as Adapter
-database "БД и поток публикаций" as DB
-participant "REST / WSS" as API
+participant "Go · адаптер" as Adapter
+queue "Kafka" as Kafka
+participant "Go · воркер" as Worker
+database "ClickHouse" as CH
+database "PostgreSQL" as PG
+participant "Go API" as API
 participant "Клиент" as UI
 
 Source -> Adapter : Свеча или версия события
 Adapter -> Adapter : UTC, идентичность, проверка формата
-alt Запись корректна и ещё не обработана
-  group Одна транзакция
-    Adapter -> DB : Записать ревизию и событие доставки
-    DB --> Adapter : Подтвердить транзакцию
-  end
-  DB -> DB : Атомарно опубликовать изменение\nи обновить доступное представление
-else Повтор или некорректная запись
-  Adapter -> Adapter : Пропустить повтор или зарегистрировать ошибку
+Adapter -> Kafka : Protobuf + стабильный ключ
+Kafka -> Worker : Событие и смещение партиции
+alt Рыночная версия
+  Worker -> CH : Записать версию по стабильному ключу
+  CH --> Worker : Запись доступна для чтения
+  Worker -> PG : Транзакция\nГраница партиции + запись доставки
+else Версия календаря
+  Worker -> PG : Транзакция\nВерсия + граница + запись доставки
 end
+PG --> Worker : Публикация подтверждена
+Worker --> Kafka : Подтвердить смещение
+note over Worker,PG
+Если транзакция не завершилась,
+повтор использует прежний ключ версии.
+end note
 
 UI -> API : Запросить Live по контексту
-API -> DB : Прочитать снимок с границей публикации
-DB --> API : Данные и курсор из одного представления
+API -> PG : Границы, курсор и календарь
+PG --> API : Согласованное представление
+API -> CH : Выбрать версии до полученных границ
+CH --> API : Рыночные версии
 API --> UI : Слои, статусы, stream_cursor
 UI -> API : Подписаться после stream_cursor
 alt Курсор допустим
-  API -> DB : Читать опубликованные события после курсора
+  API -> PG : Читать журнал доставки после курсора
   API --> UI : Ревизии выбранного контекста и новый курсор
 else Курсор истёк
   API --> UI : resync_required
