@@ -2,9 +2,9 @@
 skinparam defaultFontName SansSerif
 skinparam shadowing false
 skinparam linetype ortho
-title ER — версии фактов, прогонов и рабочих пространств
+title ER — происхождение данных, версий и результатов
 
-entity "Факт (Fact)" as Fact {
+entity "Факт · PostgreSQL / ClickHouse" as Fact {
   * fact_id : PK
   --
   * source_id
@@ -15,7 +15,7 @@ entity "Факт (Fact)" as Fact {
   release_id : FK для календаря
   calendar_field : расписание, прогноз, факт, текст
 }
-entity "Календарный выпуск (Release)" as Release {
+entity "Календарный выпуск · PostgreSQL" as Release {
   * release_id : PK
   --
   * source_event_id
@@ -23,7 +23,7 @@ entity "Календарный выпуск (Release)" as Release {
   * country / currency
   reference_period / meeting_id
 }
-entity "Версия факта (FactVersion)" as Version {
+entity "Версия факта · PostgreSQL / ClickHouse" as Version {
   * version_id : PK
   --
   * fact_id : FK
@@ -32,15 +32,17 @@ entity "Версия факта (FactVersion)" as Version {
   published_at
   available_at
   * time_evidence / precision
+  * input_partition / offset
   * payload
 }
-entity "Набор (DatasetVersion)" as Dataset {
+entity "Манифест · PostgreSQL" as Dataset {
   * dataset_version_id : PK
   --
-  * manifest : неизменяемые версии фактов
+  * source_watermarks / schema_version
+  * parquet_uris / checksums
   * coverage : интервалы и качество
 }
-entity "Результат (Artifact)" as Artifact {
+entity "Результат · ClickHouse" as Artifact {
   * artifact_id : PK
   --
   * dataset_version_id : FK
@@ -57,30 +59,14 @@ entity "Связь результатов (ArtifactDependency)" as Dependency {
   * artifact_id : PK, FK
   * input_artifact_id : PK, FK
 }
-entity "Прогон (BacktestRun)" as Run {
+entity "Прогон · PostgreSQL" as Run {
   * run_id : PK
   --
   * owner_id : FK
   * dataset_version_id : FK
   * rule_version / params
   * status
-  journal / metrics
-}
-entity "Пользователь (User)" as User {
-  * user_id : PK
-}
-entity "Layout" as Layout {
-  * layout_id : PK
-  --
-  * owner_id : FK
-  * revision
-  * state : контекст и настройки
-}
-entity "Рисунок (Drawing)" as Drawing {
-  * drawing_id : PK
-  --
-  * layout_id : FK
-  * coordinates / style
+  result_uri : S3
 }
 
 Release |o--o{ Fact
@@ -93,7 +79,4 @@ Artifact ||--o{ Input
 Version ||--o{ Input
 Artifact ||--o{ Dependency : результат
 Artifact ||..o{ Dependency : вход
-User ||--o{ Run
-User ||--o{ Layout
-Layout ||--o{ Drawing
 @enduml
