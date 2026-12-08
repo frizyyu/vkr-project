@@ -1,0 +1,46 @@
+:root {
+  --ifm-color-primary: #176f5e;
+  --ifm-color-primary-dark: #146454;
+  --ifm-color-primary-darker: #125e50;
+  --ifm-color-primary-darkest: #0e4e41;
+  --ifm-color-primary-light: #197a68;
+  --ifm-color-primary-lighter: #1b806c;
+  --ifm-color-primary-lightest: #20917d;
+  --ifm-code-border-radius: 0.4rem;
+  --ifm-navbar-shadow: none;
+  --ifm-font-family-base: system-ui, sans-serif;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #75d7b8;
+  --ifm-color-primary-dark: #52caab;
+  --ifm-color-primary-darker: #43c3a2;
+  --ifm-color-primary-darkest: #319c81;
+  --ifm-color-primary-light: #98e3cc;
+  --ifm-color-primary-lighter: #a9e8d5;
+  --ifm-color-primary-lightest: #cef4e8;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--ifm-toc-border-color);
+}
+
+.theme-announcement-bar {
+  --docusaurus-announcement-bar-height: 1.65rem;
+  min-height: var(--docusaurus-announcement-bar-height);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.theme-announcement-bar a {
+  text-underline-offset: 0.18em;
+}
+
+.markdown img[src^='data:image/svg+xml'] {
+  display: block;
+  max-width: 100%;
+  margin: 1.25rem auto;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #fff;
+}

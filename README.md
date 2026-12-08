@@ -11,8 +11,8 @@
 
 Условия лабораторных хранятся на Google Диске. На GitHub — шаблоны отчётов и пояснения, куда загрузить результаты:
 
-- **ЛР 2:** [условия](https://docs.google.com/document/d/1AUkfCrnECeBZ_7J4OcKBxSRCcol2ODT-/edit) · [папка и сдача](course/lab2.md) · [шаблон `docs/research/report.md`](docs/research/report.md).
-- **ЛР 3:** [условия](https://docs.google.com/document/d/1eUcNd1wMwoVaSu-DSS-cVRgLJvTT6vza/edit) · [папка и сдача](course/lab3.md) · [шаблон `docs/design/report.md`](docs/design/report.md).
+- **ЛР 2:** [условия](https://docs.google.com/document/d/1AUkfCrnECeBZ_7J4OcKBxSRCcol2ODT-/edit) · [папка и сдача](course/lab2.md) · [шаблон](docs/additional/templates/lab2.md).
+- **ЛР 3:** [условия](https://docs.google.com/document/d/1eUcNd1wMwoVaSu-DSS-cVRgLJvTT6vza/edit) · [папка и сдача](course/lab3.md) · [шаблон](docs/additional/templates/lab3.md).
 
 ## Обратная связь по курсу
 
@@ -24,15 +24,43 @@
 
 | Папка | Материалы |
 |---|---|
-| [docs/research/](docs/research/) | Тема, источники, аналоги, цель и задачи |
+| [docs/students/](docs/students/) | Страницы участников и отчёты |
 | [docs/requirements/](docs/requirements/) | Техническое задание и требования |
-| [docs/design/](docs/design/) | Модели, диаграммы и архитектура |
+| [docs/additional/](docs/additional/) | Шаблоны отчётов и примеры плагинов |
 | [docs/implementation/](docs/implementation/) | Реализация, запуск и проверка результата |
 | [docs/results/](docs/results/) | Итоговый отчёт, материалы ВКР и выбранного варианта восьмого семестра |
 | [assets/](assets/) | Изображения и диаграммы |
 | [src/](src/) | Исходный код |
 
 Инструкции находятся в `course/`, ваши документы — в `docs/`. Структуру можно менять под проект; папки по номерам лабораторных не нужны.
+
+## Превью документации
+
+Документацию собирает Docusaurus. [Основной сайт](https://frizyyu.github.io/vkr-project/) показывает материалы `main`. У каждого открытого PR из этого репозитория свой адрес `/!номер/` и ссылка на PR в верхней плашке. При закрытии PR его папка удаляется.
+
+Однократная настройка для владельца репозитория:
+
+1. В **Settings → Environments** создайте `mkdocs-publish`. В **Deployment branches and tags** разрешите только ветку `main`.
+2. Добавьте в это окружение секрет `MKDOCS_PUBLISH_TOKEN`. Значение — fine-grained токен владельца для этого репозитория. Для автоматического создания Pages нужны **Contents**, **Pages** и **Administration** с доступом **Read and write**.
+3. Влейте конфигурацию в `main`. **Publish documentation** автоматически создаст `gh-pages`, подключит его к GitHub Pages и дождётся появления сайта.
+
+Для уже открытого PR можно вручную запустить **Publish documentation** на `main` с нужным `pr_number`. После публикации в PR появится комментарий [«Превью документации»](https://frizyyu.github.io/vkr-project/!8/). При повторных публикациях бот обновляет этот комментарий. Ссылку на основной сайт можно открыть из Summary запуска для `main`.
+
+### Локальная сборка
+
+Нужны Node.js 24, Python 3.11+ и Java 21. Для некоторых типов диаграмм PlantUML также нужен Graphviz. Команды для PowerShell выполняются из корня репозитория.
+
+```powershell
+npm ci --prefix website
+py .github/scripts/setup_plantuml.py
+npm --prefix website run start
+```
+
+Откройте [localhost:3000/vkr-project/](http://localhost:3000/vkr-project/). Команда `npm --prefix website run build` собирает сайт и проверяет ссылки.
+
+У участника команды есть папка `docs/students/<имя-фамилия>/`. В `index.md` описана его роль, а `label` в `_category_.json` задаёт имя в меню «Команда». Лабораторные размещаются в `lab2/report.md`, `lab3/report.md` и т. д. Сайт автоматически добавляет их в меню и на страницу участника.
+
+Диаграммы добавляются блоками `mermaid` и `plantuml`. Redocusaurus строит справочник из спецификации в `website/openapi/`. [Инструкции и примеры](docs/additional/plugins.md).
 
 ## Проект
 
